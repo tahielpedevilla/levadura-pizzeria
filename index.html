@@ -5,15 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Levadura Diaria</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#154734">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
     <style>
       :root {
-        --naranja: #d9642c;
-        --naranja-osc: #b34e1f;
-        --fondo: #faf6f1;
+        --verde: #154734;
+        --verde-osc: #0e3628;
+        --crema: #eae2d6;
+        --crema-clara: #f5f1ea;
+        --crema-osc: #dccfb8;
+        --fondo: #eae2d6;
         --tarjeta: #ffffff;
-        --texto: #2c2420;
+        --texto: #26231e;
         --gris: #6b6058;
-        --borde: #e8ddd3;
+        --borde: #ddd0bb;
         --ok: #2e7d32;
         --error: #c62828;
       }
@@ -43,7 +50,7 @@
       header h1 {
         font-size: 1.6rem;
         margin: 0 0 4px;
-        color: var(--naranja-osc);
+        color: var(--verde-osc);
       }
 
       header p {
@@ -63,7 +70,7 @@
       .tarjeta h2 {
         font-size: 1.05rem;
         margin: 0 0 14px;
-        color: var(--naranja-osc);
+        color: var(--verde-osc);
       }
 
       label {
@@ -76,6 +83,13 @@
 
       label:first-of-type {
         margin-top: 0;
+      }
+
+      .grupo-titulo {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--verde-osc);
+        margin: 16px 0 6px;
       }
 
       input,
@@ -115,22 +129,22 @@
       }
 
       .btn-primario {
-        background: var(--naranja);
+        background: var(--verde);
         color: #fff;
         flex: 1;
       }
 
       .btn-primario:hover {
-        background: var(--naranja-osc);
+        background: var(--verde-osc);
       }
 
       .btn-secundario {
-        background: #f1e8dd;
-        color: var(--naranja-osc);
+        background: var(--crema-clara);
+        color: var(--verde-osc);
       }
 
       .btn-secundario:hover {
-        background: #e8dbc9;
+        background: var(--crema-osc);
       }
 
       button:disabled {
@@ -142,14 +156,14 @@
         margin-top: 16px;
         padding: 14px;
         border-radius: 10px;
-        background: #fdf2e9;
-        border: 1px solid #f0d9bf;
+        background: #eaf3ee;
+        border: 1px solid #cfe3d7;
       }
 
       .resultado .cifra {
         font-size: 2rem;
         font-weight: 700;
-        color: var(--naranja-osc);
+        color: var(--verde-osc);
       }
 
       .resultado .cifra span {
@@ -229,12 +243,12 @@
       }
 
       .badge-pendiente {
-        background: #fdf2e9;
-        color: var(--naranja-osc);
+        background: var(--crema);
+        color: var(--verde-osc);
       }
 
       pre {
-        background: #f6f0e8;
+        background: var(--crema-clara);
         padding: 10px;
         border-radius: 8px;
         font-size: 0.78rem;
@@ -254,7 +268,7 @@
       }
 
       a.enlace {
-        color: var(--naranja-osc);
+        color: var(--verde-osc);
       }
     </style>
   </head>
@@ -271,30 +285,32 @@
       <div class="tarjeta">
         <h2>Calcular levadura</h2>
 
-        <label for="modelo">Modelo</label>
+        <label for="modelo">Modelo de cálculo</label>
         <select id="modelo">
-          <option value="recomendar-levadura">Estándar</option>
-          <option value="recomendar-levadura-ml">ML (aprendizaje)</option>
+          <option value="recomendar-levadura">Estándar (fórmula fija)</option>
+          <option value="recomendar-levadura-ml">Inteligente (aprende de lotes anteriores)</option>
         </select>
 
+        <p class="grupo-titulo">Inicio de la fermentación</p>
         <div class="fila">
           <div>
-            <label for="inicio-fecha">Fecha de inicio</label>
+            <label for="inicio-fecha">Fecha</label>
             <input type="date" id="inicio-fecha">
           </div>
           <div>
-            <label for="inicio-hora">Hora de inicio (24hs)</label>
+            <label for="inicio-hora">Hora (24hs)</label>
             <select id="inicio-hora"></select>
           </div>
         </div>
 
+        <p class="grupo-titulo">Fin de la fermentación</p>
         <div class="fila">
           <div>
-            <label for="fin-fecha">Fecha de fin</label>
+            <label for="fin-fecha">Fecha</label>
             <input type="date" id="fin-fecha">
           </div>
           <div>
-            <label for="fin-hora">Hora de fin (24hs)</label>
+            <label for="fin-hora">Hora (24hs)</label>
             <select id="fin-hora"></select>
           </div>
         </div>
@@ -312,7 +328,7 @@
       <div class="tarjeta">
         <h2>Registrar resultado del lote</h2>
 
-        <label for="lote_id">Lote (se completa solo tras calcular)</label>
+        <label for="lote_id">Lote (se completa automáticamente al calcular)</label>
         <input type="text" id="lote_id" placeholder="ej: 2026-07-21 20:00">
 
         <label for="resultado_calidad">¿Cómo salió la masa?</label>
@@ -328,7 +344,7 @@
         <input type="number" step="0.01" id="gramos_usados" placeholder="ej: 1.0">
 
         <div class="botones">
-          <button class="btn-primario" id="btn-feedback">Guardar feedback</button>
+          <button class="btn-primario" id="btn-feedback">Guardar resultado</button>
         </div>
 
         <div id="mensaje-feedback"></div>
@@ -346,19 +362,16 @@
 
       <!-- GRAFICA -->
       <div class="tarjeta">
-        <h2>Temp. promedio vs. levadura sugerida</h2>
+        <h2>Levadura sugerida según la temperatura</h2>
         <canvas id="grafico-levadura" height="220"></canvas>
         <div id="mensaje-grafico"></div>
       </div>
-
-      <p class="nota">Conectado a: <span id="api-base"></span></p>
 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
       const API_BASE = "/api/proxy";
-      document.getElementById("api-base").textContent = "fermentacion-api.onrender.com (vía proxy seguro)";
 
       const etiquetas = {
         temp_promedio: "Temp. promedio (°C)",
@@ -440,6 +453,19 @@
       generarOpcionesHora("inicio-hora");
       generarOpcionesHora("fin-hora");
 
+      // Recuerda el modelo elegido y el último lote calculado entre visitas.
+      const CLAVE_MODELO = "levadura_modelo";
+      const CLAVE_LOTE = "levadura_ultimo_lote";
+
+      const modeloGuardado = localStorage.getItem(CLAVE_MODELO);
+      if (modeloGuardado) document.getElementById("modelo").value = modeloGuardado;
+      document.getElementById("modelo").addEventListener("change", (e) => {
+        localStorage.setItem(CLAVE_MODELO, e.target.value);
+      });
+
+      const loteGuardado = localStorage.getItem(CLAVE_LOTE);
+      if (loteGuardado) document.getElementById("lote_id").value = loteGuardado;
+
       document.getElementById("btn-ult24").addEventListener("click", () => {
         const inicio = redondearA30Min(new Date());
         const fin = new Date(inicio);
@@ -484,6 +510,11 @@
         const inicio = `${inicioFecha} ${inicioHora}`;
         const fin = `${finFecha} ${finHora}`;
 
+        if (new Date(`${inicioFecha}T${inicioHora}`) >= new Date(`${finFecha}T${finHora}`)) {
+          mostrarMensaje("mensaje-calculo", "El fin del período tiene que ser posterior al inicio.", "error");
+          return;
+        }
+
         btn.disabled = true;
         btn.textContent = "Calculando...";
 
@@ -527,10 +558,11 @@
 
           if (loteId) {
             document.getElementById("lote_id").value = loteId;
+            localStorage.setItem(CLAVE_LOTE, loteId);
           }
 
         } catch (err) {
-          mostrarMensaje("mensaje-calculo", "No se pudo calcular: " + err.message + " (revisar CORS en la API si el error es de red).", "error");
+          mostrarMensaje("mensaje-calculo", "No pudimos calcular la levadura. Revisá tu conexión e intentá de nuevo. (" + err.message + ")", "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Calcular";
@@ -575,15 +607,33 @@
             throw new Error(`La API respondió ${resp.status}. ${detalle}`);
           }
 
-          mostrarMensaje("mensaje-feedback", "Feedback guardado.", "ok");
+          mostrarMensaje("mensaje-feedback", "Resultado guardado correctamente.", "ok");
+          cargarHistorial(vistaHistorialSoloSemana, true);
+          cargarGrafico(true);
 
         } catch (err) {
-          mostrarMensaje("mensaje-feedback", "No se pudo guardar: " + err.message, "error");
+          mostrarMensaje("mensaje-feedback", "No pudimos guardar el resultado. (" + err.message + ")", "error");
         } finally {
           btn.disabled = false;
-          btn.textContent = "Guardar feedback";
+          btn.textContent = "Guardar resultado";
         }
       });
+
+      // Cachea la consulta a /historial: la tabla y la gráfica la piden al mismo tiempo al cargar
+      // la página, así que comparten un único pedido en vez de duplicarlo.
+      let historialPromise = null;
+
+      function obtenerHistorial(forzarRecarga) {
+        if (!historialPromise || forzarRecarga) {
+          historialPromise = fetch(`${API_BASE}?ruta=historial`)
+            .then(resp => {
+              if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
+              return resp.json();
+            })
+            .then(datos => Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []));
+        }
+        return historialPromise;
+      }
 
       function filaHistorial(r) {
         const clima = r.clima_info || {};
@@ -628,15 +678,13 @@
   `;
       }
 
-      async function cargarHistorial(soloUltimaSemana) {
+      let graficoActual = null;
+
+      async function cargarHistorial(soloUltimaSemana, forzarRecarga) {
         const cont = document.getElementById("contenido-historial");
         cont.innerHTML = "Cargando...";
         try {
-          const resp = await fetch(`${API_BASE}?ruta=historial`);
-          if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
-          const datos = await resp.json();
-
-          let registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
+          let registros = await obtenerHistorial(forzarRecarga);
 
           if (soloUltimaSemana) {
             const haceUnaSemana = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
@@ -648,19 +696,23 @@
 
           cont.innerHTML = renderizarTablaHistorial(registros);
         } catch (err) {
-          cont.innerHTML = `<div class="mensaje error">No se pudo cargar el historial: ${err.message}</div>`;
+          cont.innerHTML = `<div class="mensaje error">No pudimos cargar el historial. (${err.message})</div>`;
         }
       }
 
-      document.getElementById("btn-historial-todo").addEventListener("click", () => cargarHistorial(false));
-      document.getElementById("btn-historial-semana").addEventListener("click", () => cargarHistorial(true));
+      let vistaHistorialSoloSemana = true;
+      document.getElementById("btn-historial-todo").addEventListener("click", () => {
+        vistaHistorialSoloSemana = false;
+        cargarHistorial(false);
+      });
+      document.getElementById("btn-historial-semana").addEventListener("click", () => {
+        vistaHistorialSoloSemana = true;
+        cargarHistorial(true);
+      });
 
-      async function cargarGrafico() {
+      async function cargarGrafico(forzarRecarga) {
         try {
-          const resp = await fetch(`${API_BASE}?ruta=historial`);
-          if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
-          const datos = await resp.json();
-          const registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
+          const registros = await obtenerHistorial(forzarRecarga);
 
           const puntosCompletados = [];
           const puntosPendientes = [];
@@ -679,15 +731,17 @@
             else puntosPendientes.push(punto);
           });
 
-          new Chart(document.getElementById("grafico-levadura"), {
+          if (graficoActual) graficoActual.destroy();
+
+          graficoActual = new Chart(document.getElementById("grafico-levadura"), {
             type: "scatter",
             data: {
               datasets: [
                 {
                   label: "Completados",
                   data: puntosCompletados,
-                  backgroundColor: "#d9642c",
-                  borderColor: "#b34e1f",
+                  backgroundColor: "#154734",
+                  borderColor: "#0e3628",
                   pointRadius: 6,
                   pointHoverRadius: 9
                 },
@@ -722,7 +776,7 @@
             }
           });
         } catch (err) {
-          mostrarMensaje("mensaje-grafico", "No se pudo cargar la gráfica: " + err.message, "error");
+          mostrarMensaje("mensaje-grafico", "No pudimos cargar la gráfica. (" + err.message + ")", "error");
         }
       }
 

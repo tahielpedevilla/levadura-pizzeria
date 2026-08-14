@@ -1,0 +1,13 @@
+{
+  "name": "Levadura Diaria",
+  "short_name": "Levadura",
+  "description": "Calculá la levadura del día y registrá los resultados de fermentación",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eae2d6",
+  "theme_color": "#154734",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
