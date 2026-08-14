@@ -261,6 +261,32 @@
         display: none;
       }
 
+      .spinner {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--borde);
+        border-top-color: var(--verde);
+        border-radius: 50%;
+        animation: girar 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes girar {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .cargando {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gris);
+        font-size: 0.88rem;
+        padding: 6px 0;
+      }
+
       .nota {
         font-size: 0.78rem;
         color: var(--gris);
@@ -353,7 +379,7 @@
       <!-- HISTORIAL -->
       <div class="tarjeta">
         <h2>Historial (últimos 7 días)</h2>
-        <div id="contenido-historial">Cargando...</div>
+        <div id="contenido-historial"><div class="cargando"><span class="spinner"></span>Cargando historial…</div></div>
         <div class="botones">
           <button class="btn-secundario" id="btn-historial-todo">Ver historial completo</button>
           <button class="btn-secundario" id="btn-historial-semana">Ver solo última semana</button>
@@ -372,6 +398,23 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
       const API_BASE = "/api/proxy";
+
+      // fetch() no tiene timeout por defecto: si el proxy o la API de fermentación se cuelgan,
+      // el pedido queda esperando para siempre. Con esto, a los 20s se cancela y se avisa.
+      async function fetchConTimeout(url, opciones = {}, ms = 20000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), ms);
+        try {
+          return await fetch(url, { ...opciones, signal: controller.signal });
+        } catch (err) {
+          if (err.name === "AbortError") {
+            throw new Error("La operación tardó demasiado en responder. Probá de nuevo.");
+          }
+          throw err;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
 
       const etiquetas = {
         temp_promedio: "Temp. promedio (°C)",
@@ -520,7 +563,7 @@
 
         try {
           const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`;
-          const resp = await fetch(url);
+          const resp = await fetchConTimeout(url);
 
           if (!resp.ok) {
             let detalle = "";
@@ -592,7 +635,7 @@
         btn.textContent = "Guardando...";
 
         try {
-          const resp = await fetch(`${API_BASE}?ruta=feedback`, {
+          const resp = await fetchConTimeout(`${API_BASE}?ruta=feedback`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(cuerpo)
@@ -625,12 +668,16 @@
 
       function obtenerHistorial(forzarRecarga) {
         if (!historialPromise || forzarRecarga) {
-          historialPromise = fetch(`${API_BASE}?ruta=historial`)
+          historialPromise = fetchConTimeout(`${API_BASE}?ruta=historial`)
             .then(resp => {
               if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
               return resp.json();
             })
-            .then(datos => Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []));
+            .then(datos => Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []))
+            .catch(err => {
+              historialPromise = null; // no cachear un fallo: el próximo pedido reintenta de cero
+              throw err;
+            });
         }
         return historialPromise;
       }
@@ -682,7 +729,7 @@
 
       async function cargarHistorial(soloUltimaSemana, forzarRecarga) {
         const cont = document.getElementById("contenido-historial");
-        cont.innerHTML = "Cargando...";
+        cont.innerHTML = '<div class="cargando"><span class="spinner"></span>Cargando historial…</div>';
         try {
           let registros = await obtenerHistorial(forzarRecarga);
 
@@ -696,7 +743,11 @@
 
           cont.innerHTML = renderizarTablaHistorial(registros);
         } catch (err) {
-          cont.innerHTML = `<div class="mensaje error">No pudimos cargar el historial. (${err.message})</div>`;
+          cont.innerHTML = `
+            <div class="mensaje error">No pudimos cargar el historial. (${err.message})</div>
+            <div class="botones"><button class="btn-secundario" id="btn-reintentar-historial">Reintentar</button></div>
+          `;
+          document.getElementById("btn-reintentar-historial").addEventListener("click", () => cargarHistorial(soloUltimaSemana, true));
         }
       }
 
@@ -711,6 +762,9 @@
       });
 
       async function cargarGrafico(forzarRecarga) {
+        const msg = document.getElementById("mensaje-grafico");
+        msg.innerHTML = '<div class="cargando"><span class="spinner"></span>Cargando gráfica…</div>';
+        msg.className = "";
         try {
           const registros = await obtenerHistorial(forzarRecarga);
 
@@ -775,8 +829,15 @@
               }
             }
           });
+
+          msg.innerHTML = "";
+          msg.className = "";
         } catch (err) {
-          mostrarMensaje("mensaje-grafico", "No pudimos cargar la gráfica. (" + err.message + ")", "error");
+          msg.innerHTML = `
+            <div class="mensaje error">No pudimos cargar la gráfica. (${err.message})</div>
+            <div class="botones"><button class="btn-secundario" id="btn-reintentar-grafico">Reintentar</button></div>
+          `;
+          document.getElementById("btn-reintentar-grafico").addEventListener("click", () => cargarGrafico(true));
         }
       }
 

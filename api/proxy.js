@@ -29,15 +29,39 @@ module.exports = async function handler(req, res) {
   const qs = new URLSearchParams(params).toString();
   const url = `https://fermentacion-api.onrender.com/${ruta}${qs ? `?${qs}` : ""}`;
 
-  const resp = await fetch(url, {
-    method: req.method,
-    headers: {
-      "X-API-Key": process.env.FERMENTACION_API_KEY,
-      "Content-Type": "application/json"
-    },
-    body: req.method === "POST" ? JSON.stringify(req.body) : undefined
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-  const data = await resp.json();
-  res.status(resp.status).json(data);
+  try {
+    const resp = await fetch(url, {
+      method: req.method,
+      headers: {
+        "X-API-Key": process.env.FERMENTACION_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: req.method === "POST" ? JSON.stringify(req.body) : undefined,
+      signal: controller.signal
+    });
+
+    // La API de fermentación a veces no devuelve JSON (ej. errores 502 de Render);
+    // parseamos a mano para nunca reventar la función con un throw sin manejar.
+    const texto = await resp.text();
+    let data;
+    try {
+      data = texto ? JSON.parse(texto) : {};
+    } catch {
+      data = { error: "Respuesta inválida de la API de fermentación", detalle: texto.slice(0, 300) };
+    }
+
+    res.status(resp.status).json(data);
+  } catch (err) {
+    const esTimeout = err.name === "AbortError";
+    res.status(esTimeout ? 504 : 502).json({
+      error: esTimeout
+        ? "La API de fermentación tardó demasiado en responder (puede estar 'despertando' tras estar inactiva). Probá de nuevo en unos segundos."
+        : "No se pudo conectar con la API de fermentación."
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 };
