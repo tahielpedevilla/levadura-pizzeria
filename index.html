@@ -198,17 +198,28 @@
 
     <div class="fila">
       <div>
-        <label for="inicio">Inicio del período</label>
-        <input type="datetime-local" id="inicio">
+        <label for="inicio-fecha">Fecha de inicio</label>
+        <input type="date" id="inicio-fecha">
       </div>
       <div>
-        <label for="fin">Fin del período</label>
-        <input type="datetime-local" id="fin">
+        <label for="inicio-hora">Hora de inicio (24hs)</label>
+        <select id="inicio-hora"></select>
+      </div>
+    </div>
+
+    <div class="fila">
+      <div>
+        <label for="fin-fecha">Fecha de fin</label>
+        <input type="date" id="fin-fecha">
+      </div>
+      <div>
+        <label for="fin-hora">Hora de fin (24hs)</label>
+        <select id="fin-hora"></select>
       </div>
     </div>
 
     <div class="botones">
-      <button class="btn-secundario" id="btn-ult24">Próximas 24h</button>
+      <button class="btn-secundario" id="btn-ult24">Calcular hasta mañana</button>
       <button class="btn-primario" id="btn-calcular">Calcular</button>
     </div>
 
@@ -221,7 +232,7 @@
     <h2>Registrar resultado del lote</h2>
 
     <label for="lote_id">Lote (se completa solo tras calcular)</label>
-    <input type="text" id="lote_id" placeholder="ej: 2026-07-21T20:00">
+    <input type="text" id="lote_id" placeholder="ej: 2026-07-21 20:00">
 
     <label for="resultado_calidad">¿Cómo salió la masa?</label>
     <select id="resultado_calidad">
@@ -254,7 +265,7 @@
 
   <!-- GRAFICA -->
   <div class="tarjeta">
-    <h2>Horas de fermentación vs. levadura sugerida</h2>
+    <h2>Temp. promedio vs. levadura sugerida</h2>
     <canvas id="grafico-levadura" height="220"></canvas>
     <div id="mensaje-grafico"></div>
   </div>
@@ -265,8 +276,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const API_BASE = "https://fermentacion-api.onrender.com";
-document.getElementById("api-base").textContent = API_BASE;
+const API_BASE = "/api/proxy";
+document.getElementById("api-base").textContent = "fermentacion-api.onrender.com (vía proxy seguro)";
 
 const etiquetas = {
   temp_promedio: "Temp. promedio (°C)",
@@ -307,21 +318,57 @@ function construirDetalle(obj){
   return html;
 }
 
-function aFechaApi(valorInput){
-  // datetime-local da "YYYY-MM-DDTHH:MM" -> la API quiere "YYYY-MM-DD HH:MM"
-  return valorInput.replace("T", " ");
+function formatearFecha(fecha){
+  const pad = n => String(n).padStart(2, "0");
+  return `${fecha.getFullYear()}-${pad(fecha.getMonth()+1)}-${pad(fecha.getDate())}`;
 }
 
-function formatearAhora(fecha){
+function formatearHora(fecha){
   const pad = n => String(n).padStart(2, "0");
-  return `${fecha.getFullYear()}-${pad(fecha.getMonth()+1)}-${pad(fecha.getDate())}T${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+  return `${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
 }
+
+// Redondea hacia arriba al próximo bloque de 30 minutos (en punto o y media).
+function redondearA30Min(fecha){
+  const resultado = new Date(fecha);
+  const teniaResto = resultado.getSeconds() > 0 || resultado.getMilliseconds() > 0;
+  resultado.setSeconds(0, 0);
+  const minutos = resultado.getMinutes();
+  const resto = minutos % 30;
+  if(resto !== 0){
+    resultado.setMinutes(minutos + (30 - resto));
+  } else if(teniaResto){
+    resultado.setMinutes(minutos + 30);
+  }
+  return resultado;
+}
+
+function generarOpcionesHora(selectId){
+  const select = document.getElementById(selectId);
+  const pad = n => String(n).padStart(2, "0");
+  let html = "";
+  for(let h = 0; h < 24; h++){
+    for(const m of [0, 30]){
+      const valor = `${pad(h)}:${pad(m)}`;
+      html += `<option value="${valor}">${valor}</option>`;
+    }
+  }
+  select.innerHTML = html;
+}
+
+generarOpcionesHora("inicio-hora");
+generarOpcionesHora("fin-hora");
 
 document.getElementById("btn-ult24").addEventListener("click", () => {
-  const inicio = new Date();
-  const fin = new Date(inicio.getTime() + 24*60*60*1000);
-  document.getElementById("inicio").value = formatearAhora(inicio);
-  document.getElementById("fin").value = formatearAhora(fin);
+  const inicio = redondearA30Min(new Date());
+  const fin = new Date(inicio);
+  fin.setDate(fin.getDate() + 1);
+  fin.setHours(20, 0, 0, 0);
+
+  document.getElementById("inicio-fecha").value = formatearFecha(inicio);
+  document.getElementById("inicio-hora").value = formatearHora(inicio);
+  document.getElementById("fin-fecha").value = formatearFecha(fin);
+  document.getElementById("fin-hora").value = formatearHora(fin);
 });
 
 function mostrarMensaje(elId, texto, tipo){
@@ -337,8 +384,10 @@ function limpiarMensaje(elId){
 }
 
 document.getElementById("btn-calcular").addEventListener("click", async () => {
-  const inicio = document.getElementById("inicio").value;
-  const fin = document.getElementById("fin").value;
+  const inicioFecha = document.getElementById("inicio-fecha").value;
+  const inicioHora = document.getElementById("inicio-hora").value;
+  const finFecha = document.getElementById("fin-fecha").value;
+  const finHora = document.getElementById("fin-hora").value;
   const modelo = document.getElementById("modelo").value;
   const btn = document.getElementById("btn-calcular");
   const resultadoDiv = document.getElementById("resultado-calculo");
@@ -346,16 +395,19 @@ document.getElementById("btn-calcular").addEventListener("click", async () => {
   limpiarMensaje("mensaje-calculo");
   resultadoDiv.classList.add("oculto");
 
-  if(!inicio || !fin){
-    mostrarMensaje("mensaje-calculo", "Completá inicio y fin.", "error");
+  if(!inicioFecha || !inicioHora || !finFecha || !finHora){
+    mostrarMensaje("mensaje-calculo", "Completá fecha y hora de inicio y fin.", "error");
     return;
   }
+
+  const inicio = `${inicioFecha} ${inicioHora}`;
+  const fin = `${finFecha} ${finHora}`;
 
   btn.disabled = true;
   btn.textContent = "Calculando...";
 
   try{
-    const url = `${API_BASE}/${modelo}?inicio=${encodeURIComponent(aFechaApi(inicio))}&fin=${encodeURIComponent(aFechaApi(fin))}`;
+    const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`;
     const resp = await fetch(url);
 
     if(!resp.ok){
@@ -427,7 +479,7 @@ document.getElementById("btn-feedback").addEventListener("click", async () => {
   btn.textContent = "Guardando...";
 
   try{
-    const resp = await fetch(`${API_BASE}/feedback`, {
+    const resp = await fetch(`${API_BASE}?ruta=feedback`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(cuerpo)
@@ -499,7 +551,7 @@ async function cargarHistorial(soloUltimaSemana){
   const cont = document.getElementById("contenido-historial");
   cont.innerHTML = "Cargando...";
   try{
-    const resp = await fetch(`${API_BASE}/historial`);
+    const resp = await fetch(`${API_BASE}?ruta=historial`);
     if(!resp.ok) throw new Error(`La API respondió ${resp.status}`);
     const datos = await resp.json();
 
@@ -524,7 +576,7 @@ document.getElementById("btn-historial-semana").addEventListener("click", () => 
 
 async function cargarGrafico(){
   try{
-    const resp = await fetch(`${API_BASE}/historial`);
+    const resp = await fetch(`${API_BASE}?ruta=historial`);
     if(!resp.ok) throw new Error(`La API respondió ${resp.status}`);
     const datos = await resp.json();
     const registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
@@ -534,12 +586,12 @@ async function cargarGrafico(){
 
     registros.forEach(r => {
       const clima = r.clima_info || {};
-      if(clima.horas_totales === undefined || r.gramos_sugeridos_ia === undefined) return;
+      if(clima.temp_promedio === undefined || r.gramos_sugeridos_ia === undefined) return;
       const punto = {
-        x: clima.horas_totales,
+        x: clima.temp_promedio,
         y: r.gramos_sugeridos_ia,
         periodo: `${r.inicio_fermentacion ?? ""} → ${r.fin_fermentacion ?? ""}`,
-        temp: clima.temp_promedio,
+        horas: clima.horas_totales,
         resultado: r.resultado
       };
       if(r.estado === "completado") puntosCompletados.push(punto);
@@ -571,7 +623,7 @@ async function cargarGrafico(){
       options: {
         responsive: true,
         scales: {
-          x: { title: { display: true, text: "Horas de fermentación" } },
+          x: { title: { display: true, text: "Temperatura promedio (°C)" } },
           y: { title: { display: true, text: "Gramos de levadura sugeridos" } }
         },
         plugins: {
@@ -579,7 +631,7 @@ async function cargarGrafico(){
             callbacks: {
               label: (ctx) => {
                 const p = ctx.raw;
-                const partes = [`Período: ${p.periodo}`, `Duración: ${p.x} h`, `Levadura: ${p.y} g`, `Temp. promedio: ${p.temp ?? "-"}°C`];
+                const partes = [`Período: ${p.periodo}`, `Temp. promedio: ${p.x}°C`, `Levadura: ${p.y} g`, `Duración: ${p.horas ?? "-"} h`];
                 if(p.resultado !== undefined) partes.push(`Resultado: ${p.resultado}/5`);
                 return partes;
               }
