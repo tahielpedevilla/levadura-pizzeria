@@ -1,513 +1,594 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Levadura Diaria</title>
-<style>
-  :root{
-    --naranja:#d9642c;
-    --naranja-osc:#b34e1f;
-    --fondo:#faf6f1;
-    --tarjeta:#ffffff;
-    --texto:#2c2420;
-    --gris:#6b6058;
-    --borde:#e8ddd3;
-    --ok:#2e7d32;
-    --error:#c62828;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--fondo);
-    color:var(--texto);
-    padding:20px;
-  }
-  .contenedor{
-    max-width:640px;
-    margin:0 auto;
-  }
-  header{
-    text-align:center;
-    margin-bottom:24px;
-  }
-  header h1{
-    font-size:1.6rem;
-    margin:0 0 4px;
-    color:var(--naranja-osc);
-  }
-  header p{
-    margin:0;
-    color:var(--gris);
-    font-size:0.9rem;
-  }
-  .tarjeta{
-    background:var(--tarjeta);
-    border:1px solid var(--borde);
-    border-radius:12px;
-    padding:18px 20px;
-    margin-bottom:18px;
-  }
-  .tarjeta h2{
-    font-size:1.05rem;
-    margin:0 0 14px;
-    color:var(--naranja-osc);
-  }
-  label{
-    display:block;
-    font-size:0.85rem;
-    color:var(--gris);
-    margin-bottom:4px;
-    margin-top:12px;
-  }
-  label:first-of-type{margin-top:0;}
-  input, select{
-    width:100%;
-    padding:9px 10px;
-    border:1px solid var(--borde);
-    border-radius:8px;
-    font-size:0.95rem;
-    background:#fff;
-    color:var(--texto);
-  }
-  .fila{
-    display:flex;
-    gap:10px;
-  }
-  .fila > div{flex:1;}
-  .botones{
-    display:flex;
-    gap:8px;
-    margin-top:14px;
-    flex-wrap:wrap;
-  }
-  button{
-    border:none;
-    border-radius:8px;
-    padding:10px 16px;
-    font-size:0.9rem;
-    cursor:pointer;
-    font-weight:600;
-  }
-  .btn-primario{
-    background:var(--naranja);
-    color:#fff;
-    flex:1;
-  }
-  .btn-primario:hover{background:var(--naranja-osc);}
-  .btn-secundario{
-    background:#f1e8dd;
-    color:var(--naranja-osc);
-  }
-  .btn-secundario:hover{background:#e8dbc9;}
-  button:disabled{opacity:0.6;cursor:default;}
-  .resultado{
-    margin-top:16px;
-    padding:14px;
-    border-radius:10px;
-    background:#fdf2e9;
-    border:1px solid #f0d9bf;
-  }
-  .resultado .cifra{
-    font-size:2rem;
-    font-weight:700;
-    color:var(--naranja-osc);
-  }
-  .resultado .cifra span{font-size:1rem;font-weight:500;color:var(--gris);}
-  .clima{
-    margin-top:10px;
-    font-size:0.85rem;
-    color:var(--gris);
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:4px 14px;
-  }
-  .lote{
-    margin-top:10px;
-    font-size:0.78rem;
-    color:var(--gris);
-    word-break:break-all;
-  }
-  .mensaje{
-    margin-top:12px;
-    padding:10px 12px;
-    border-radius:8px;
-    font-size:0.88rem;
-  }
-  .mensaje.error{background:#fdecea;color:var(--error);}
-  .mensaje.ok{background:#eaf5ea;color:var(--ok);}
-  table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:0.82rem;
-    margin-top:10px;
-  }
-  th, td{
-    border-bottom:1px solid var(--borde);
-    padding:6px 8px;
-    text-align:left;
-    white-space:nowrap;
-  }
-  th{color:var(--gris);font-weight:600;}
-  .tabla-scroll{overflow-x:auto;}
-  .badge{
-    display:inline-block;
-    padding:2px 8px;
-    border-radius:999px;
-    font-size:0.75rem;
-    font-weight:600;
-  }
-  .badge-ok{background:#eaf5ea;color:var(--ok);}
-  .badge-pendiente{background:#fdf2e9;color:var(--naranja-osc);}
-  pre{
-    background:#f6f0e8;
-    padding:10px;
-    border-radius:8px;
-    font-size:0.78rem;
-    overflow-x:auto;
-    white-space:pre-wrap;
-    word-break:break-all;
-  }
-  .oculto{display:none;}
-  .nota{
-    font-size:0.78rem;
-    color:var(--gris);
-    margin-top:8px;
-  }
-  a.enlace{color:var(--naranja-osc);}
-</style>
-</head>
-<body>
-<div class="contenedor">
 
-  <header>
-    <h1>Levadura Diaria</h1>
-    <p>Calculá la levadura del día y registrá los resultados</p>
-  </header>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levadura Diaria</title>
+    <style>
+      :root {
+        --naranja: #d9642c;
+        --naranja-osc: #b34e1f;
+        --fondo: #faf6f1;
+        --tarjeta: #ffffff;
+        --texto: #2c2420;
+        --gris: #6b6058;
+        --borde: #e8ddd3;
+        --ok: #2e7d32;
+        --error: #c62828;
+      }
 
-  <!-- CALCULO -->
-  <div class="tarjeta">
-    <h2>Calcular levadura</h2>
+      * {
+        box-sizing: border-box;
+      }
 
-    <label for="modelo">Modelo</label>
-    <select id="modelo">
-      <option value="recomendar-levadura">Estándar</option>
-      <option value="recomendar-levadura-ml">ML (aprendizaje)</option>
-    </select>
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--fondo);
+        color: var(--texto);
+        padding: 20px;
+      }
 
-    <div class="fila">
-      <div>
-        <label for="inicio-fecha">Fecha de inicio</label>
-        <input type="date" id="inicio-fecha">
+      .contenedor {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 1.6rem;
+        margin: 0 0 4px;
+        color: var(--naranja-osc);
+      }
+
+      header p {
+        margin: 0;
+        color: var(--gris);
+        font-size: 0.9rem;
+      }
+
+      .tarjeta {
+        background: var(--tarjeta);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+      }
+
+      .tarjeta h2 {
+        font-size: 1.05rem;
+        margin: 0 0 14px;
+        color: var(--naranja-osc);
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--gris);
+        margin-bottom: 4px;
+        margin-top: 12px;
+      }
+
+      label:first-of-type {
+        margin-top: 0;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        background: #fff;
+        color: var(--texto);
+      }
+
+      .fila {
+        display: flex;
+        gap: 10px;
+      }
+
+      .fila>div {
+        flex: 1;
+      }
+
+      .botones {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .btn-primario {
+        background: var(--naranja);
+        color: #fff;
+        flex: 1;
+      }
+
+      .btn-primario:hover {
+        background: var(--naranja-osc);
+      }
+
+      .btn-secundario {
+        background: #f1e8dd;
+        color: var(--naranja-osc);
+      }
+
+      .btn-secundario:hover {
+        background: #e8dbc9;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .resultado {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #fdf2e9;
+        border: 1px solid #f0d9bf;
+      }
+
+      .resultado .cifra {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--naranja-osc);
+      }
+
+      .resultado .cifra span {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--gris);
+      }
+
+      .clima {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: var(--gris);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 14px;
+      }
+
+      .lote {
+        margin-top: 10px;
+        font-size: 0.78rem;
+        color: var(--gris);
+        word-break: break-all;
+      }
+
+      .mensaje {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+
+      .mensaje.error {
+        background: #fdecea;
+        color: var(--error);
+      }
+
+      .mensaje.ok {
+        background: #eaf5ea;
+        color: var(--ok);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+        margin-top: 10px;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--borde);
+        padding: 6px 8px;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      th {
+        color: var(--gris);
+        font-weight: 600;
+      }
+
+      .tabla-scroll {
+        overflow-x: auto;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .badge-ok {
+        background: #eaf5ea;
+        color: var(--ok);
+      }
+
+      .badge-pendiente {
+        background: #fdf2e9;
+        color: var(--naranja-osc);
+      }
+
+      pre {
+        background: #f6f0e8;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      .oculto {
+        display: none;
+      }
+
+      .nota {
+        font-size: 0.78rem;
+        color: var(--gris);
+        margin-top: 8px;
+      }
+
+      a.enlace {
+        color: var(--naranja-osc);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="contenedor">
+
+      <header>
+        <h1>Levadura Diaria</h1>
+        <p>Calculá la levadura del día y registrá los resultados</p>
+      </header>
+
+      <!-- CALCULO -->
+      <div class="tarjeta">
+        <h2>Calcular levadura</h2>
+
+        <label for="modelo">Modelo</label>
+        <select id="modelo">
+          <option value="recomendar-levadura">Estándar</option>
+          <option value="recomendar-levadura-ml">ML (aprendizaje)</option>
+        </select>
+
+        <div class="fila">
+          <div>
+            <label for="inicio-fecha">Fecha de inicio</label>
+            <input type="date" id="inicio-fecha">
+          </div>
+          <div>
+            <label for="inicio-hora">Hora de inicio (24hs)</label>
+            <select id="inicio-hora"></select>
+          </div>
+        </div>
+
+        <div class="fila">
+          <div>
+            <label for="fin-fecha">Fecha de fin</label>
+            <input type="date" id="fin-fecha">
+          </div>
+          <div>
+            <label for="fin-hora">Hora de fin (24hs)</label>
+            <select id="fin-hora"></select>
+          </div>
+        </div>
+
+        <div class="botones">
+          <button class="btn-secundario" id="btn-ult24">Calcular hasta mañana</button>
+          <button class="btn-primario" id="btn-calcular">Calcular</button>
+        </div>
+
+        <div id="resultado-calculo" class="oculto"></div>
+        <div id="mensaje-calculo"></div>
       </div>
-      <div>
-        <label for="inicio-hora">Hora de inicio (24hs)</label>
-        <select id="inicio-hora"></select>
+
+      <!-- FEEDBACK -->
+      <div class="tarjeta">
+        <h2>Registrar resultado del lote</h2>
+
+        <label for="lote_id">Lote (se completa solo tras calcular)</label>
+        <input type="text" id="lote_id" placeholder="ej: 2026-07-21 20:00">
+
+        <label for="resultado_calidad">¿Cómo salió la masa?</label>
+        <select id="resultado_calidad">
+          <option value="1">1 - Mala</option>
+          <option value="2">2 - Regular</option>
+          <option value="3" selected>3 - Buena</option>
+          <option value="4">4 - Muy buena</option>
+          <option value="5">5 - Excelente</option>
+        </select>
+
+        <label for="gramos_usados">Gramos realmente usados (opcional)</label>
+        <input type="number" step="0.01" id="gramos_usados" placeholder="ej: 1.0">
+
+        <div class="botones">
+          <button class="btn-primario" id="btn-feedback">Guardar feedback</button>
+        </div>
+
+        <div id="mensaje-feedback"></div>
       </div>
-    </div>
 
-    <div class="fila">
-      <div>
-        <label for="fin-fecha">Fecha de fin</label>
-        <input type="date" id="fin-fecha">
+      <!-- HISTORIAL -->
+      <div class="tarjeta">
+        <h2>Historial (últimos 7 días)</h2>
+        <div id="contenido-historial">Cargando...</div>
+        <div class="botones">
+          <button class="btn-secundario" id="btn-historial-todo">Ver historial completo</button>
+          <button class="btn-secundario" id="btn-historial-semana">Ver solo última semana</button>
+        </div>
       </div>
-      <div>
-        <label for="fin-hora">Hora de fin (24hs)</label>
-        <select id="fin-hora"></select>
+
+      <!-- GRAFICA -->
+      <div class="tarjeta">
+        <h2>Temp. promedio vs. levadura sugerida</h2>
+        <canvas id="grafico-levadura" height="220"></canvas>
+        <div id="mensaje-grafico"></div>
       </div>
+
+      <p class="nota">Conectado a: <span id="api-base"></span></p>
+
     </div>
 
-    <div class="botones">
-      <button class="btn-secundario" id="btn-ult24">Calcular hasta mañana</button>
-      <button class="btn-primario" id="btn-calcular">Calcular</button>
-    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const API_BASE = "/api/proxy";
+      document.getElementById("api-base").textContent = "fermentacion-api.onrender.com (vía proxy seguro)";
 
-    <div id="resultado-calculo" class="oculto"></div>
-    <div id="mensaje-calculo"></div>
-  </div>
+      const etiquetas = {
+        temp_promedio: "Temp. promedio (°C)",
+        temp_max: "Temp. máxima (°C)",
+        temp_min: "Temp. mínima (°C)",
+        hum_promedio: "Humedad promedio (%)",
+        horas_totales: "Horas del período",
+        motor: "Motor de cálculo",
+        estado_consulta: "Estado",
+        lotes_usados_para_entrenar: "Lotes usados para entrenar",
+        input_horas: "Horas analizadas",
+        input_temp_promedio: "Temp. promedio (°C)",
+        ecuacion_texto: "Ecuación",
+        constante_base_b0: "Constante base (b0)",
+        peso_temperatura_b1: "Peso temperatura (b1)"
+      };
 
-  <!-- FEEDBACK -->
-  <div class="tarjeta">
-    <h2>Registrar resultado del lote</h2>
+      const camposGramosConocidos = ["levadura_sugerida_gramos_seca", "gramos_sugeridos", "gramos"];
 
-    <label for="lote_id">Lote (se completa solo tras calcular)</label>
-    <input type="text" id="lote_id" placeholder="ej: 2026-07-21 20:00">
+      function etiquetaDesdeClave(clave) {
+        if (etiquetas[clave]) return etiquetas[clave];
+        return clave.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
+      }
 
-    <label for="resultado_calidad">¿Cómo salió la masa?</label>
-    <select id="resultado_calidad">
-      <option value="1">1 - Mala</option>
-      <option value="2">2 - Regular</option>
-      <option value="3" selected>3 - Buena</option>
-      <option value="4">4 - Muy buena</option>
-      <option value="5">5 - Excelente</option>
-    </select>
+      // Arma pares etiqueta/valor a partir de cualquier objeto de respuesta,
+      // aplanando un nivel de objetos anidados (ej. resumen_clima_periodo, matematica_viva).
+      function construirDetalle(obj) {
+        let html = "";
+        for (const clave in obj) {
+          const valor = obj[clave];
+          if (valor !== null && typeof valor === "object" && !Array.isArray(valor)) {
+            html += construirDetalle(valor);
+          } else {
+            const val = Array.isArray(valor) ? valor.join(", ") : valor;
+            html += `<div>${etiquetaDesdeClave(clave)}</div><div><strong>${val}</strong></div>`;
+          }
+        }
+        return html;
+      }
 
-    <label for="gramos_usados">Gramos realmente usados (opcional)</label>
-    <input type="number" step="0.01" id="gramos_usados" placeholder="ej: 1.0">
+      function formatearFecha(fecha) {
+        const pad = n => String(n).padStart(2, "0");
+        return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}`;
+      }
 
-    <div class="botones">
-      <button class="btn-primario" id="btn-feedback">Guardar feedback</button>
-    </div>
+      function formatearHora(fecha) {
+        const pad = n => String(n).padStart(2, "0");
+        return `${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+      }
 
-    <div id="mensaje-feedback"></div>
-  </div>
+      // Redondea hacia arriba al próximo bloque de 30 minutos (en punto o y media).
+      function redondearA30Min(fecha) {
+        const resultado = new Date(fecha);
+        const teniaResto = resultado.getSeconds() > 0 || resultado.getMilliseconds() > 0;
+        resultado.setSeconds(0, 0);
+        const minutos = resultado.getMinutes();
+        const resto = minutos % 30;
+        if (resto !== 0) {
+          resultado.setMinutes(minutos + (30 - resto));
+        } else if (teniaResto) {
+          resultado.setMinutes(minutos + 30);
+        }
+        return resultado;
+      }
 
-  <!-- HISTORIAL -->
-  <div class="tarjeta">
-    <h2>Historial (últimos 7 días)</h2>
-    <div id="contenido-historial">Cargando...</div>
-    <div class="botones">
-      <button class="btn-secundario" id="btn-historial-todo">Ver historial completo</button>
-      <button class="btn-secundario" id="btn-historial-semana">Ver solo última semana</button>
-    </div>
-  </div>
+      function generarOpcionesHora(selectId) {
+        const select = document.getElementById(selectId);
+        const pad = n => String(n).padStart(2, "0");
+        let html = "";
+        for (let h = 0; h < 24; h++) {
+          for (const m of [0, 30]) {
+            const valor = `${pad(h)}:${pad(m)}`;
+            html += `<option value="${valor}">${valor}</option>`;
+          }
+        }
+        select.innerHTML = html;
+      }
 
-  <!-- GRAFICA -->
-  <div class="tarjeta">
-    <h2>Temp. promedio vs. levadura sugerida</h2>
-    <canvas id="grafico-levadura" height="220"></canvas>
-    <div id="mensaje-grafico"></div>
-  </div>
+      generarOpcionesHora("inicio-hora");
+      generarOpcionesHora("fin-hora");
 
-  <p class="nota">Conectado a: <span id="api-base"></span></p>
+      document.getElementById("btn-ult24").addEventListener("click", () => {
+        const inicio = redondearA30Min(new Date());
+        const fin = new Date(inicio);
+        fin.setDate(fin.getDate() + 1);
+        fin.setHours(20, 0, 0, 0);
 
-</div>
+        document.getElementById("inicio-fecha").value = formatearFecha(inicio);
+        document.getElementById("inicio-hora").value = formatearHora(inicio);
+        document.getElementById("fin-fecha").value = formatearFecha(fin);
+        document.getElementById("fin-hora").value = formatearHora(fin);
+      });
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-const API_BASE = "/api/proxy";
-document.getElementById("api-base").textContent = "fermentacion-api.onrender.com (vía proxy seguro)";
+      function mostrarMensaje(elId, texto, tipo) {
+        const el = document.getElementById(elId);
+        el.textContent = texto;
+        el.className = "mensaje " + tipo;
+      }
 
-const etiquetas = {
-  temp_promedio: "Temp. promedio (°C)",
-  temp_max: "Temp. máxima (°C)",
-  temp_min: "Temp. mínima (°C)",
-  hum_promedio: "Humedad promedio (%)",
-  horas_totales: "Horas del período",
-  motor: "Motor de cálculo",
-  estado_consulta: "Estado",
-  lotes_usados_para_entrenar: "Lotes usados para entrenar",
-  input_horas: "Horas analizadas",
-  input_temp_promedio: "Temp. promedio (°C)",
-  ecuacion_texto: "Ecuación",
-  constante_base_b0: "Constante base (b0)",
-  peso_temperatura_b1: "Peso temperatura (b1)"
-};
+      function limpiarMensaje(elId) {
+        const el = document.getElementById(elId);
+        el.textContent = "";
+        el.className = "";
+      }
 
-const camposGramosConocidos = ["levadura_sugerida_gramos_seca", "gramos_sugeridos", "gramos"];
+      document.getElementById("btn-calcular").addEventListener("click", async () => {
+        const inicioFecha = document.getElementById("inicio-fecha").value;
+        const inicioHora = document.getElementById("inicio-hora").value;
+        const finFecha = document.getElementById("fin-fecha").value;
+        const finHora = document.getElementById("fin-hora").value;
+        const modelo = document.getElementById("modelo").value;
+        const btn = document.getElementById("btn-calcular");
+        const resultadoDiv = document.getElementById("resultado-calculo");
 
-function etiquetaDesdeClave(clave){
-  if(etiquetas[clave]) return etiquetas[clave];
-  return clave.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
-}
+        limpiarMensaje("mensaje-calculo");
+        resultadoDiv.classList.add("oculto");
 
-// Arma pares etiqueta/valor a partir de cualquier objeto de respuesta,
-// aplanando un nivel de objetos anidados (ej. resumen_clima_periodo, matematica_viva).
-function construirDetalle(obj){
-  let html = "";
-  for(const clave in obj){
-    const valor = obj[clave];
-    if(valor !== null && typeof valor === "object" && !Array.isArray(valor)){
-      html += construirDetalle(valor);
-    } else {
-      const val = Array.isArray(valor) ? valor.join(", ") : valor;
-      html += `<div>${etiquetaDesdeClave(clave)}</div><div><strong>${val}</strong></div>`;
-    }
-  }
-  return html;
-}
+        if (!inicioFecha || !inicioHora || !finFecha || !finHora) {
+          mostrarMensaje("mensaje-calculo", "Completá fecha y hora de inicio y fin.", "error");
+          return;
+        }
 
-function formatearFecha(fecha){
-  const pad = n => String(n).padStart(2, "0");
-  return `${fecha.getFullYear()}-${pad(fecha.getMonth()+1)}-${pad(fecha.getDate())}`;
-}
+        const inicio = `${inicioFecha} ${inicioHora}`;
+        const fin = `${finFecha} ${finHora}`;
 
-function formatearHora(fecha){
-  const pad = n => String(n).padStart(2, "0");
-  return `${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
-}
+        btn.disabled = true;
+        btn.textContent = "Calculando...";
 
-// Redondea hacia arriba al próximo bloque de 30 minutos (en punto o y media).
-function redondearA30Min(fecha){
-  const resultado = new Date(fecha);
-  const teniaResto = resultado.getSeconds() > 0 || resultado.getMilliseconds() > 0;
-  resultado.setSeconds(0, 0);
-  const minutos = resultado.getMinutes();
-  const resto = minutos % 30;
-  if(resto !== 0){
-    resultado.setMinutes(minutos + (30 - resto));
-  } else if(teniaResto){
-    resultado.setMinutes(minutos + 30);
-  }
-  return resultado;
-}
+        try {
+          const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`;
+          const resp = await fetch(url);
 
-function generarOpcionesHora(selectId){
-  const select = document.getElementById(selectId);
-  const pad = n => String(n).padStart(2, "0");
-  let html = "";
-  for(let h = 0; h < 24; h++){
-    for(const m of [0, 30]){
-      const valor = `${pad(h)}:${pad(m)}`;
-      html += `<option value="${valor}">${valor}</option>`;
-    }
-  }
-  select.innerHTML = html;
-}
+          if (!resp.ok) {
+            let detalle = "";
+            try {
+              const err = await resp.json();
+              detalle = err.detail ? JSON.stringify(err.detail) : "";
+            } catch (e) { }
+            throw new Error(`La API respondió ${resp.status}. ${detalle}`);
+          }
 
-generarOpcionesHora("inicio-hora");
-generarOpcionesHora("fin-hora");
+          const datos = await resp.json();
 
-document.getElementById("btn-ult24").addEventListener("click", () => {
-  const inicio = redondearA30Min(new Date());
-  const fin = new Date(inicio);
-  fin.setDate(fin.getDate() + 1);
-  fin.setHours(20, 0, 0, 0);
+          const claveGramos = camposGramosConocidos.find(c => datos[c] !== undefined);
+          const gramos = claveGramos ? datos[claveGramos] : null;
+          const unidad = claveGramos && claveGramos.includes("seca") ? "g de levadura seca" : "g de levadura sugeridos";
 
-  document.getElementById("inicio-fecha").value = formatearFecha(inicio);
-  document.getElementById("inicio-hora").value = formatearHora(inicio);
-  document.getElementById("fin-fecha").value = formatearFecha(fin);
-  document.getElementById("fin-hora").value = formatearHora(fin);
-});
+          // Todo lo que no sea el campo de gramos ni el lote_id se muestra como detalle,
+          // sea cual sea la forma exacta que tenga (cambia entre el modelo estándar y el ML).
+          const resto = { ...datos };
+          if (claveGramos) delete resto[claveGramos];
+          delete resto.lote_id;
+          const detalleHtml = construirDetalle(resto);
 
-function mostrarMensaje(elId, texto, tipo){
-  const el = document.getElementById(elId);
-  el.textContent = texto;
-  el.className = "mensaje " + tipo;
-}
+          // El endpoint ML no devuelve lote_id: usamos el "fin" elegido como identificador del lote.
+          const loteId = datos.lote_id || fin;
 
-function limpiarMensaje(elId){
-  const el = document.getElementById(elId);
-  el.textContent = "";
-  el.className = "";
-}
-
-document.getElementById("btn-calcular").addEventListener("click", async () => {
-  const inicioFecha = document.getElementById("inicio-fecha").value;
-  const inicioHora = document.getElementById("inicio-hora").value;
-  const finFecha = document.getElementById("fin-fecha").value;
-  const finHora = document.getElementById("fin-hora").value;
-  const modelo = document.getElementById("modelo").value;
-  const btn = document.getElementById("btn-calcular");
-  const resultadoDiv = document.getElementById("resultado-calculo");
-
-  limpiarMensaje("mensaje-calculo");
-  resultadoDiv.classList.add("oculto");
-
-  if(!inicioFecha || !inicioHora || !finFecha || !finHora){
-    mostrarMensaje("mensaje-calculo", "Completá fecha y hora de inicio y fin.", "error");
-    return;
-  }
-
-  const inicio = `${inicioFecha} ${inicioHora}`;
-  const fin = `${finFecha} ${finHora}`;
-
-  btn.disabled = true;
-  btn.textContent = "Calculando...";
-
-  try{
-    const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`;
-    const resp = await fetch(url);
-
-    if(!resp.ok){
-      let detalle = "";
-      try{
-        const err = await resp.json();
-        detalle = err.detail ? JSON.stringify(err.detail) : "";
-      }catch(e){}
-      throw new Error(`La API respondió ${resp.status}. ${detalle}`);
-    }
-
-    const datos = await resp.json();
-
-    const claveGramos = camposGramosConocidos.find(c => datos[c] !== undefined);
-    const gramos = claveGramos ? datos[claveGramos] : null;
-    const unidad = claveGramos && claveGramos.includes("seca") ? "g de levadura seca" : "g de levadura sugeridos";
-
-    // Todo lo que no sea el campo de gramos ni el lote_id se muestra como detalle,
-    // sea cual sea la forma exacta que tenga (cambia entre el modelo estándar y el ML).
-    const resto = {...datos};
-    if(claveGramos) delete resto[claveGramos];
-    delete resto.lote_id;
-    const detalleHtml = construirDetalle(resto);
-
-    // El endpoint ML no devuelve lote_id: usamos el "fin" elegido como identificador del lote.
-    const loteId = datos.lote_id || fin;
-
-    resultadoDiv.innerHTML = `
+          resultadoDiv.innerHTML = `
       <div class="resultado">
         <div class="cifra">${gramos !== null ? gramos : "?"} <span>${unidad}</span></div>
         <div class="clima">${detalleHtml}</div>
         <div class="lote">Lote: ${loteId}</div>
       </div>
     `;
-    resultadoDiv.classList.remove("oculto");
+          resultadoDiv.classList.remove("oculto");
 
-    if(loteId){
-      document.getElementById("lote_id").value = loteId;
-    }
+          if (loteId) {
+            document.getElementById("lote_id").value = loteId;
+          }
 
-  }catch(err){
-    mostrarMensaje("mensaje-calculo", "No se pudo calcular: " + err.message + " (revisar CORS en la API si el error es de red).", "error");
-  }finally{
-    btn.disabled = false;
-    btn.textContent = "Calcular";
-  }
-});
+        } catch (err) {
+          mostrarMensaje("mensaje-calculo", "No se pudo calcular: " + err.message + " (revisar CORS en la API si el error es de red).", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Calcular";
+        }
+      });
 
-document.getElementById("btn-feedback").addEventListener("click", async () => {
-  const lote_id = document.getElementById("lote_id").value.trim();
-  const resultado = parseInt(document.getElementById("resultado_calidad").value, 10);
-  const gramosInput = document.getElementById("gramos_usados").value;
-  const btn = document.getElementById("btn-feedback");
+      document.getElementById("btn-feedback").addEventListener("click", async () => {
+        const lote_id = document.getElementById("lote_id").value.trim();
+        const resultado = parseInt(document.getElementById("resultado_calidad").value, 10);
+        const gramosInput = document.getElementById("gramos_usados").value;
+        const btn = document.getElementById("btn-feedback");
 
-  limpiarMensaje("mensaje-feedback");
+        limpiarMensaje("mensaje-feedback");
 
-  if(!lote_id){
-    mostrarMensaje("mensaje-feedback", "Falta el ID del lote (calculá primero, o escribilo a mano).", "error");
-    return;
-  }
+        if (!lote_id) {
+          mostrarMensaje("mensaje-feedback", "Falta el ID del lote (calculá primero, o escribilo a mano).", "error");
+          return;
+        }
 
-  const cuerpo = {
-    lote_id,
-    resultado,
-    gramos_usados: gramosInput !== "" ? parseFloat(gramosInput) : null
-  };
+        const cuerpo = {
+          lote_id,
+          resultado,
+          gramos_usados: gramosInput !== "" ? parseFloat(gramosInput) : null
+        };
 
-  btn.disabled = true;
-  btn.textContent = "Guardando...";
+        btn.disabled = true;
+        btn.textContent = "Guardando...";
 
-  try{
-    const resp = await fetch(`${API_BASE}?ruta=feedback`, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(cuerpo)
-    });
+        try {
+          const resp = await fetch(`${API_BASE}?ruta=feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cuerpo)
+          });
 
-    if(!resp.ok){
-      let detalle = "";
-      try{
-        const err = await resp.json();
-        detalle = err.detail ? JSON.stringify(err.detail) : "";
-      }catch(e){}
-      throw new Error(`La API respondió ${resp.status}. ${detalle}`);
-    }
+          if (!resp.ok) {
+            let detalle = "";
+            try {
+              const err = await resp.json();
+              detalle = err.detail ? JSON.stringify(err.detail) : "";
+            } catch (e) { }
+            throw new Error(`La API respondió ${resp.status}. ${detalle}`);
+          }
 
-    mostrarMensaje("mensaje-feedback", "Feedback guardado.", "ok");
+          mostrarMensaje("mensaje-feedback", "Feedback guardado.", "ok");
 
-  }catch(err){
-    mostrarMensaje("mensaje-feedback", "No se pudo guardar: " + err.message, "error");
-  }finally{
-    btn.disabled = false;
-    btn.textContent = "Guardar feedback";
-  }
-});
+        } catch (err) {
+          mostrarMensaje("mensaje-feedback", "No se pudo guardar: " + err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Guardar feedback";
+        }
+      });
 
-function filaHistorial(r){
-  const clima = r.clima_info || {};
-  const badge = r.estado === "completado" ? "ok" : "pendiente";
-  return `
+      function filaHistorial(r) {
+        const clima = r.clima_info || {};
+        const badge = r.estado === "completado" ? "ok" : "pendiente";
+        return `
     <tr>
       <td>${r.inicio_fermentacion ?? ""} → ${r.fin_fermentacion ?? ""}</td>
       <td><span class="badge badge-${badge}">${r.estado ?? ""}</span></td>
@@ -517,18 +598,18 @@ function filaHistorial(r){
       <td>${clima.temp_promedio ?? "-"}</td>
     </tr>
   `;
-}
+      }
 
-function renderizarTablaHistorial(registros){
-  if(registros.length === 0){
-    return '<p class="nota">Sin registros en este período.</p>';
-  }
-  const filas = registros
-    .slice()
-    .sort((a, b) => new Date((b.inicio_fermentacion || "").replace(" ", "T")) - new Date((a.inicio_fermentacion || "").replace(" ", "T")))
-    .map(filaHistorial)
-    .join("");
-  return `
+      function renderizarTablaHistorial(registros) {
+        if (registros.length === 0) {
+          return '<p class="nota">Sin registros en este período.</p>';
+        }
+        const filas = registros
+          .slice()
+          .sort((a, b) => new Date((b.inicio_fermentacion || "").replace(" ", "T")) - new Date((a.inicio_fermentacion || "").replace(" ", "T")))
+          .map(filaHistorial)
+          .join("");
+        return `
     <div class="tabla-scroll">
       <table>
         <thead>
@@ -545,109 +626,110 @@ function renderizarTablaHistorial(registros){
       </table>
     </div>
   `;
-}
+      }
 
-async function cargarHistorial(soloUltimaSemana){
-  const cont = document.getElementById("contenido-historial");
-  cont.innerHTML = "Cargando...";
-  try{
-    const resp = await fetch(`${API_BASE}?ruta=historial`);
-    if(!resp.ok) throw new Error(`La API respondió ${resp.status}`);
-    const datos = await resp.json();
+      async function cargarHistorial(soloUltimaSemana) {
+        const cont = document.getElementById("contenido-historial");
+        cont.innerHTML = "Cargando...";
+        try {
+          const resp = await fetch(`${API_BASE}?ruta=historial`);
+          if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
+          const datos = await resp.json();
 
-    let registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
+          let registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
 
-    if(soloUltimaSemana){
-      const haceUnaSemana = new Date(Date.now() - 7*24*60*60*1000);
-      registros = registros.filter(r => {
-        const fecha = new Date((r.inicio_fermentacion || "").replace(" ", "T"));
-        return !isNaN(fecha) && fecha >= haceUnaSemana;
-      });
-    }
-
-    cont.innerHTML = renderizarTablaHistorial(registros);
-  }catch(err){
-    cont.innerHTML = `<div class="mensaje error">No se pudo cargar el historial: ${err.message}</div>`;
-  }
-}
-
-document.getElementById("btn-historial-todo").addEventListener("click", () => cargarHistorial(false));
-document.getElementById("btn-historial-semana").addEventListener("click", () => cargarHistorial(true));
-
-async function cargarGrafico(){
-  try{
-    const resp = await fetch(`${API_BASE}?ruta=historial`);
-    if(!resp.ok) throw new Error(`La API respondió ${resp.status}`);
-    const datos = await resp.json();
-    const registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
-
-    const puntosCompletados = [];
-    const puntosPendientes = [];
-
-    registros.forEach(r => {
-      const clima = r.clima_info || {};
-      if(clima.temp_promedio === undefined || r.gramos_sugeridos_ia === undefined) return;
-      const punto = {
-        x: clima.temp_promedio,
-        y: r.gramos_sugeridos_ia,
-        periodo: `${r.inicio_fermentacion ?? ""} → ${r.fin_fermentacion ?? ""}`,
-        horas: clima.horas_totales,
-        resultado: r.resultado
-      };
-      if(r.estado === "completado") puntosCompletados.push(punto);
-      else puntosPendientes.push(punto);
-    });
-
-    new Chart(document.getElementById("grafico-levadura"), {
-      type: "scatter",
-      data: {
-        datasets: [
-          {
-            label: "Completados",
-            data: puntosCompletados,
-            backgroundColor: "#d9642c",
-            borderColor: "#b34e1f",
-            pointRadius: 6,
-            pointHoverRadius: 9
-          },
-          {
-            label: "Pendientes",
-            data: puntosPendientes,
-            backgroundColor: "#c9beb2",
-            borderColor: "#9a8f83",
-            pointRadius: 6,
-            pointHoverRadius: 9
+          if (soloUltimaSemana) {
+            const haceUnaSemana = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+            registros = registros.filter(r => {
+              const fecha = new Date((r.inicio_fermentacion || "").replace(" ", "T"));
+              return !isNaN(fecha) && fecha >= haceUnaSemana;
+            });
           }
-        ]
-      },
-      options: {
-        responsive: true,
-        scales: {
-          x: { title: { display: true, text: "Temperatura promedio (°C)" } },
-          y: { title: { display: true, text: "Gramos de levadura sugeridos" } }
-        },
-        plugins: {
-          tooltip: {
-            callbacks: {
-              label: (ctx) => {
-                const p = ctx.raw;
-                const partes = [`Período: ${p.periodo}`, `Temp. promedio: ${p.x}°C`, `Levadura: ${p.y} g`, `Duración: ${p.horas ?? "-"} h`];
-                if(p.resultado !== undefined) partes.push(`Resultado: ${p.resultado}/5`);
-                return partes;
-              }
-            }
-          }
+
+          cont.innerHTML = renderizarTablaHistorial(registros);
+        } catch (err) {
+          cont.innerHTML = `<div class="mensaje error">No se pudo cargar el historial: ${err.message}</div>`;
         }
       }
-    });
-  }catch(err){
-    mostrarMensaje("mensaje-grafico", "No se pudo cargar la gráfica: " + err.message, "error");
-  }
-}
 
-// Carga automática al abrir la página: historial de la última semana + gráfica propia
-cargarHistorial(true);
-cargarGrafico();
-</script>
-</body>
+      document.getElementById("btn-historial-todo").addEventListener("click", () => cargarHistorial(false));
+      document.getElementById("btn-historial-semana").addEventListener("click", () => cargarHistorial(true));
+
+      async function cargarGrafico() {
+        try {
+          const resp = await fetch(`${API_BASE}?ruta=historial`);
+          if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
+          const datos = await resp.json();
+          const registros = Array.isArray(datos?.data) ? datos.data : (Array.isArray(datos) ? datos : []);
+
+          const puntosCompletados = [];
+          const puntosPendientes = [];
+
+          registros.forEach(r => {
+            const clima = r.clima_info || {};
+            if (clima.temp_promedio === undefined || r.gramos_sugeridos_ia === undefined) return;
+            const punto = {
+              x: clima.temp_promedio,
+              y: r.gramos_sugeridos_ia,
+              periodo: `${r.inicio_fermentacion ?? ""} → ${r.fin_fermentacion ?? ""}`,
+              horas: clima.horas_totales,
+              resultado: r.resultado
+            };
+            if (r.estado === "completado") puntosCompletados.push(punto);
+            else puntosPendientes.push(punto);
+          });
+
+          new Chart(document.getElementById("grafico-levadura"), {
+            type: "scatter",
+            data: {
+              datasets: [
+                {
+                  label: "Completados",
+                  data: puntosCompletados,
+                  backgroundColor: "#d9642c",
+                  borderColor: "#b34e1f",
+                  pointRadius: 6,
+                  pointHoverRadius: 9
+                },
+                {
+                  label: "Pendientes",
+                  data: puntosPendientes,
+                  backgroundColor: "#c9beb2",
+                  borderColor: "#9a8f83",
+                  pointRadius: 6,
+                  pointHoverRadius: 9
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              scales: {
+                x: { title: { display: true, text: "Temperatura promedio (°C)" } },
+                y: { title: { display: true, text: "Gramos de levadura sugeridos" } }
+              },
+              plugins: {
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const p = ctx.raw;
+                      const partes = [`Período: ${p.periodo}`, `Temp. promedio: ${p.x}°C`, `Levadura: ${p.y} g`, `Duración: ${p.horas ?? "-"} h`];
+                      if (p.resultado !== undefined) partes.push(`Resultado: ${p.resultado}/5`);
+                      return partes;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        } catch (err) {
+          mostrarMensaje("mensaje-grafico", "No se pudo cargar la gráfica: " + err.message, "error");
+        }
+      }
+
+      // Carga automática al abrir la página: historial de la última semana + gráfica propia
+      cargarHistorial(true);
+      cargarGrafico();
+    </script>
+  </body>
+
 </html>
