@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#154734">
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <style>
       :root {
         --verde: #154734;
@@ -345,6 +346,56 @@
       a.enlace {
         color: var(--verde-osc);
       }
+
+      /* Flatpickr con la paleta de la pizzería en vez del celeste por defecto. */
+      .flatpickr-calendar {
+        border-radius: 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        border: 1px solid var(--borde);
+      }
+
+      .flatpickr-months,
+      .flatpickr-weekdays {
+        background: var(--verde);
+      }
+
+      .flatpickr-current-month {
+        color: #fff;
+      }
+
+      .flatpickr-current-month input.cur-year,
+      .flatpickr-current-month .flatpickr-monthDropdown-months {
+        color: #fff;
+      }
+
+      .flatpickr-current-month .flatpickr-monthDropdown-months option {
+        color: var(--texto);
+      }
+
+      .flatpickr-months .flatpickr-prev-month,
+      .flatpickr-months .flatpickr-next-month {
+        fill: #fff;
+        color: #fff;
+      }
+
+      span.flatpickr-weekday {
+        background: var(--verde);
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .flatpickr-day.selected,
+      .flatpickr-day.selected:hover {
+        background: var(--verde);
+        border-color: var(--verde);
+      }
+
+      .flatpickr-day.today {
+        border-color: var(--verde);
+      }
+
+      .flatpickr-day:hover {
+        background: var(--crema-clara);
+      }
     </style>
   </head>
 
@@ -371,7 +422,7 @@
         <div class="fila">
           <div>
             <label for="inicio-fecha">Fecha</label>
-            <input type="date" id="inicio-fecha">
+            <input type="text" id="inicio-fecha" readonly>
           </div>
           <div>
             <label for="inicio-hora">Hora</label>
@@ -383,7 +434,7 @@
         <div class="fila">
           <div>
             <label for="fin-fecha">Fecha</label>
-            <input type="date" id="fin-fecha">
+            <input type="text" id="fin-fecha" readonly>
           </div>
           <div>
             <label for="fin-hora">Hora</label>
@@ -421,6 +472,8 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
     <script>
       const API_BASE = "/api/proxy";
 
@@ -503,6 +556,17 @@
 
       generarOpcionesHora("inicio-hora");
       generarOpcionesHora("fin-hora");
+
+      // Reemplaza el input[type=date] nativo (inconsistente en iOS) por el
+      // calendario propio de Flatpickr. disableMobile:true es clave: sin eso,
+      // Flatpickr vuelve a usar el picker nativo del celular por defecto.
+      const opcionesFlatpickr = {
+        dateFormat: "Y-m-d",
+        locale: "es",
+        disableMobile: true,
+      };
+      flatpickr("#inicio-fecha", opcionesFlatpickr);
+      flatpickr("#fin-fecha", opcionesFlatpickr);
 
       // Recuerda el modelo elegido entre visitas.
       const CLAVE_MODELO = "levadura_modelo";
