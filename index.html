@@ -108,12 +108,12 @@
       }
 
       /* iOS/Safari calcula el ancho del control nativo de fecha por su contenido
-         y a veces ignora el width:100% del contenedor; forzamos el límite acá. */
+         y a veces ignora el width:100% del contenedor; forzamos el límite acá.
+         OJO: sin tocar -webkit-appearance, que es lo que le saca a iOS el
+         placeholder nativo si se lo pisamos. */
       input[type="date"] {
         min-width: 0;
         max-width: 100%;
-        -webkit-appearance: none;
-        appearance: none;
       }
 
       .fila {
