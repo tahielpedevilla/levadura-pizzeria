@@ -656,8 +656,9 @@
           delete resto.lote_id;
           const detalleHtml = construirDetalle(resto);
 
-          // El endpoint ML no devuelve lote_id: usamos el "fin" elegido como identificador del lote.
-          const loteId = datos.lote_id || fin;
+          // El lote_id real es el inicio en formato "AAAA-MM-DDTHH:MM". El endpoint ML no lo
+          // devuelve, así que lo reconstruimos nosotros a partir del inicio que enviamos.
+          const loteId = datos.lote_id || inicio.replace(" ", "T");
 
           resultadoDiv.innerHTML = `
       <div class="resultado">
@@ -710,7 +711,9 @@
       function filaHistorial(r) {
         const clima = r.clima_info || {};
         const badge = r.estado === "completado" ? "ok" : "pendiente";
-        const lote = r.fin_fermentacion ?? "";
+        // El lote_id real es el inicio en formato "AAAA-MM-DDTHH:MM" (lo confirma la API);
+        // /historial no lo expone directo, así que lo reconstruimos desde inicio_fermentacion.
+        const lote = (r.inicio_fermentacion || "").replace(" ", "T");
         return `
     <tr class="fila-historial" data-lote="${lote}" title="Click para cargar o editar el resultado de este lote">
       <td>${r.inicio_fermentacion ?? ""} → ${r.fin_fermentacion ?? ""}</td>
