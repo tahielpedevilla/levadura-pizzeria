@@ -513,7 +513,7 @@
         localStorage.setItem(CLAVE_MODELO, e.target.value);
       });
 
-      document.getElementById("btn-ult24").addEventListener("click", () => {
+      function completarHastaManana() {
         const inicio = redondearA30Min(new Date());
         const fin = new Date(inicio);
         fin.setDate(fin.getDate() + 1);
@@ -523,7 +523,13 @@
         document.getElementById("inicio-hora").value = formatearHora(inicio);
         document.getElementById("fin-fecha").value = formatearFecha(fin);
         document.getElementById("fin-hora").value = formatearHora(fin);
-      });
+      }
+
+      document.getElementById("btn-ult24").addEventListener("click", completarHastaManana);
+
+      // Precarga los campos con el caso más común para no arrancar con el
+      // input de fecha vacío (evita además el hint nativo, inconsistente en iOS).
+      completarHastaManana();
 
       function mostrarMensaje(elId, texto, tipo) {
         const el = document.getElementById(elId);
