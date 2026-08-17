@@ -229,6 +229,35 @@
         overflow-x: auto;
       }
 
+      .fila-historial {
+        cursor: pointer;
+      }
+
+      .fila-historial:hover {
+        background: var(--crema-clara);
+      }
+
+      .fila-historial.seleccionada {
+        background: #eaf3ee;
+      }
+
+      .fila-edicion td {
+        background: var(--crema-clara);
+        white-space: normal;
+      }
+
+      .editor-feedback {
+        padding: 8px 4px 4px;
+      }
+
+      .editor-feedback .fila {
+        margin-bottom: 0;
+      }
+
+      .editor-mensaje:not(:empty) {
+        margin-top: 10px;
+      }
+
       .badge {
         display: inline-block;
         padding: 2px 8px;
@@ -350,35 +379,10 @@
         <div id="mensaje-calculo"></div>
       </div>
 
-      <!-- FEEDBACK -->
-      <div class="tarjeta">
-        <h2>Registrar resultado del lote</h2>
-
-        <label for="lote_id">Lote (se completa automáticamente al calcular)</label>
-        <input type="text" id="lote_id" placeholder="ej: 2026-07-21 20:00">
-
-        <label for="resultado_calidad">¿Cómo salió la masa?</label>
-        <select id="resultado_calidad">
-          <option value="1">1 - Mala</option>
-          <option value="2">2 - Regular</option>
-          <option value="3" selected>3 - Buena</option>
-          <option value="4">4 - Muy buena</option>
-          <option value="5">5 - Excelente</option>
-        </select>
-
-        <label for="gramos_usados">Gramos realmente usados (opcional)</label>
-        <input type="number" step="0.01" id="gramos_usados" placeholder="ej: 1.0">
-
-        <div class="botones">
-          <button class="btn-primario" id="btn-feedback">Guardar resultado</button>
-        </div>
-
-        <div id="mensaje-feedback"></div>
-      </div>
-
       <!-- HISTORIAL -->
       <div class="tarjeta">
         <h2>Historial (últimos 7 días)</h2>
+        <p class="nota" style="margin-top:0;">Hacé click en un lote para cargar o editar su resultado.</p>
         <div id="contenido-historial"><div class="cargando"><span class="spinner"></span>Cargando historial…</div></div>
         <div class="botones">
           <button class="btn-secundario" id="btn-historial-todo">Ver historial completo</button>
@@ -398,23 +402,6 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
       const API_BASE = "/api/proxy";
-
-      // fetch() no tiene timeout por defecto: si el proxy o la API de fermentación se cuelgan,
-      // el pedido queda esperando para siempre. Con esto, a los 20s se cancela y se avisa.
-      async function fetchConTimeout(url, opciones = {}, ms = 20000) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), ms);
-        try {
-          return await fetch(url, { ...opciones, signal: controller.signal });
-        } catch (err) {
-          if (err.name === "AbortError") {
-            throw new Error("La operación tardó demasiado en responder. Probá de nuevo.");
-          }
-          throw err;
-        } finally {
-          clearTimeout(timeoutId);
-        }
-      }
 
       const etiquetas = {
         temp_promedio: "Temp. promedio (°C)",
@@ -496,18 +483,14 @@
       generarOpcionesHora("inicio-hora");
       generarOpcionesHora("fin-hora");
 
-      // Recuerda el modelo elegido y el último lote calculado entre visitas.
+      // Recuerda el modelo elegido entre visitas.
       const CLAVE_MODELO = "levadura_modelo";
-      const CLAVE_LOTE = "levadura_ultimo_lote";
 
       const modeloGuardado = localStorage.getItem(CLAVE_MODELO);
       if (modeloGuardado) document.getElementById("modelo").value = modeloGuardado;
       document.getElementById("modelo").addEventListener("change", (e) => {
         localStorage.setItem(CLAVE_MODELO, e.target.value);
       });
-
-      const loteGuardado = localStorage.getItem(CLAVE_LOTE);
-      if (loteGuardado) document.getElementById("lote_id").value = loteGuardado;
 
       document.getElementById("btn-ult24").addEventListener("click", () => {
         const inicio = redondearA30Min(new Date());
@@ -563,7 +546,7 @@
 
         try {
           const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`;
-          const resp = await fetchConTimeout(url);
+          const resp = await fetch(url);
 
           if (!resp.ok) {
             let detalle = "";
@@ -599,10 +582,10 @@
     `;
           resultadoDiv.classList.remove("oculto");
 
-          if (loteId) {
-            document.getElementById("lote_id").value = loteId;
-            localStorage.setItem(CLAVE_LOTE, loteId);
-          }
+          // El lote recién calculado ya queda registrado en el historial (como "pendiente");
+          // refrescamos para que aparezca ahí y se pueda cargar su resultado con un click.
+          cargarHistorial(vistaHistorialSoloSemana, true);
+          cargarGrafico(true);
 
         } catch (err) {
           mostrarMensaje("mensaje-calculo", "No pudimos calcular la levadura. Revisá tu conexión e intentá de nuevo. (" + err.message + ")", "error");
@@ -612,63 +595,13 @@
         }
       });
 
-      document.getElementById("btn-feedback").addEventListener("click", async () => {
-        const lote_id = document.getElementById("lote_id").value.trim();
-        const resultado = parseInt(document.getElementById("resultado_calidad").value, 10);
-        const gramosInput = document.getElementById("gramos_usados").value;
-        const btn = document.getElementById("btn-feedback");
-
-        limpiarMensaje("mensaje-feedback");
-
-        if (!lote_id) {
-          mostrarMensaje("mensaje-feedback", "Falta el ID del lote (calculá primero, o escribilo a mano).", "error");
-          return;
-        }
-
-        const cuerpo = {
-          lote_id,
-          resultado,
-          gramos_usados: gramosInput !== "" ? parseFloat(gramosInput) : null
-        };
-
-        btn.disabled = true;
-        btn.textContent = "Guardando...";
-
-        try {
-          const resp = await fetchConTimeout(`${API_BASE}?ruta=feedback`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(cuerpo)
-          });
-
-          if (!resp.ok) {
-            let detalle = "";
-            try {
-              const err = await resp.json();
-              detalle = err.detail ? JSON.stringify(err.detail) : "";
-            } catch (e) { }
-            throw new Error(`La API respondió ${resp.status}. ${detalle}`);
-          }
-
-          mostrarMensaje("mensaje-feedback", "Resultado guardado correctamente.", "ok");
-          cargarHistorial(vistaHistorialSoloSemana, true);
-          cargarGrafico(true);
-
-        } catch (err) {
-          mostrarMensaje("mensaje-feedback", "No pudimos guardar el resultado. (" + err.message + ")", "error");
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Guardar resultado";
-        }
-      });
-
       // Cachea la consulta a /historial: la tabla y la gráfica la piden al mismo tiempo al cargar
       // la página, así que comparten un único pedido en vez de duplicarlo.
       let historialPromise = null;
 
       function obtenerHistorial(forzarRecarga) {
         if (!historialPromise || forzarRecarga) {
-          historialPromise = fetchConTimeout(`${API_BASE}?ruta=historial`)
+          historialPromise = fetch(`${API_BASE}?ruta=historial`)
             .then(resp => {
               if (!resp.ok) throw new Error(`La API respondió ${resp.status}`);
               return resp.json();
@@ -682,17 +615,45 @@
         return historialPromise;
       }
 
+      function opcionesResultado(actual) {
+        const opciones = [[1, "1 - Mala"], [2, "2 - Regular"], [3, "3 - Buena"], [4, "4 - Muy buena"], [5, "5 - Excelente"]];
+        const seleccionado = Number(actual) || 3;
+        return opciones.map(([v, texto]) => `<option value="${v}" ${v === seleccionado ? "selected" : ""}>${texto}</option>`).join("");
+      }
+
       function filaHistorial(r) {
         const clima = r.clima_info || {};
         const badge = r.estado === "completado" ? "ok" : "pendiente";
+        const lote = r.fin_fermentacion ?? "";
         return `
-    <tr>
+    <tr class="fila-historial" data-lote="${lote}" title="Click para cargar o editar el resultado de este lote">
       <td>${r.inicio_fermentacion ?? ""} → ${r.fin_fermentacion ?? ""}</td>
       <td><span class="badge badge-${badge}">${r.estado ?? ""}</span></td>
       <td>${r.gramos_sugeridos_ia ?? "-"}</td>
       <td>${r.gramos_usados ?? "-"}</td>
       <td>${r.resultado ?? "-"}</td>
       <td>${clima.temp_promedio ?? "-"}</td>
+    </tr>
+    <tr class="fila-edicion oculto" data-lote="${lote}">
+      <td colspan="6">
+        <div class="editor-feedback">
+          <div class="fila">
+            <div>
+              <label>¿Cómo salió la masa?</label>
+              <select class="editor-resultado">${opcionesResultado(r.resultado)}</select>
+            </div>
+            <div>
+              <label>Gramos usados (opcional)</label>
+              <input type="number" step="0.01" class="editor-gramos" value="${r.gramos_usados ?? ""}" placeholder="ej: 1.0">
+            </div>
+          </div>
+          <div class="botones">
+            <button class="btn-primario editor-guardar">Guardar</button>
+            <button class="btn-secundario editor-cancelar">Cancelar</button>
+          </div>
+          <div class="editor-mensaje"></div>
+        </div>
+      </td>
     </tr>
   `;
       }
@@ -724,6 +685,84 @@
     </div>
   `;
       }
+
+      async function guardarFeedbackFila(filaEdicion) {
+        const lote_id = filaEdicion.dataset.lote;
+        const resultado = parseInt(filaEdicion.querySelector(".editor-resultado").value, 10);
+        const gramosInput = filaEdicion.querySelector(".editor-gramos").value;
+        const btn = filaEdicion.querySelector(".editor-guardar");
+        const msg = filaEdicion.querySelector(".editor-mensaje");
+
+        msg.textContent = "";
+        msg.className = "editor-mensaje";
+        btn.disabled = true;
+        btn.textContent = "Guardando...";
+
+        try {
+          const resp = await fetch(`${API_BASE}?ruta=feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              lote_id,
+              resultado,
+              gramos_usados: gramosInput !== "" ? parseFloat(gramosInput) : null
+            })
+          });
+
+          if (!resp.ok) {
+            let detalle = "";
+            try {
+              const err = await resp.json();
+              detalle = err.detail ? JSON.stringify(err.detail) : "";
+            } catch (e) { }
+            throw new Error(`La API respondió ${resp.status}. ${detalle}`);
+          }
+
+          // Recargamos la tabla y la gráfica: reemplazan este editor por la fila ya actualizada.
+          cargarHistorial(vistaHistorialSoloSemana, true);
+          cargarGrafico(true);
+        } catch (err) {
+          msg.textContent = "No pudimos guardar el resultado. (" + err.message + ")";
+          msg.className = "editor-mensaje mensaje error";
+          btn.disabled = false;
+          btn.textContent = "Guardar";
+        }
+      }
+
+      // Click en una fila del historial: abre/cierra su editor de resultado. Delegado sobre el
+      // contenedor porque la tabla (y sus filas) se re-renderizan en cada carga.
+      document.getElementById("contenido-historial").addEventListener("click", (e) => {
+        const btnGuardar = e.target.closest(".editor-guardar");
+        const btnCancelar = e.target.closest(".editor-cancelar");
+        const filaEdicion = e.target.closest("tr.fila-edicion");
+
+        if (btnCancelar) {
+          filaEdicion.classList.add("oculto");
+          filaEdicion.previousElementSibling.classList.remove("seleccionada");
+          return;
+        }
+
+        if (btnGuardar) {
+          guardarFeedbackFila(filaEdicion);
+          return;
+        }
+
+        if (filaEdicion) return; // click dentro del editor pero fuera de sus botones: no hacer nada
+
+        const filaResumen = e.target.closest("tr.fila-historial");
+        if (!filaResumen) return;
+
+        const edicion = filaResumen.nextElementSibling;
+        const yaAbierta = !edicion.classList.contains("oculto");
+
+        document.querySelectorAll("tr.fila-edicion").forEach(f => f.classList.add("oculto"));
+        document.querySelectorAll(".fila-historial.seleccionada").forEach(f => f.classList.remove("seleccionada"));
+
+        if (!yaAbierta) {
+          edicion.classList.remove("oculto");
+          filaResumen.classList.add("seleccionada");
+        }
+      });
 
       let graficoActual = null;
 

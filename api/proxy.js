@@ -29,9 +29,10 @@ module.exports = async function handler(req, res) {
   const qs = new URLSearchParams(params).toString();
   const url = `https://fermentacion-api.onrender.com/${ruta}${qs ? `?${qs}` : ""}`;
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
-
+  // Sin timeout propio: la API de fermentación (Render.com, plan gratuito) puede tardar uno o
+  // dos minutos en "despertar" tras estar inactiva, y queremos esperar esa respuesta en vez de
+  // cortarla nosotros. El techo real que manda acá es el maxDuration de esta función en
+  // vercel.json (o el límite del plan de Vercel), no algo que controlemos en este código.
   try {
     const resp = await fetch(url, {
       method: req.method,
@@ -39,8 +40,7 @@ module.exports = async function handler(req, res) {
         "X-API-Key": process.env.FERMENTACION_API_KEY,
         "Content-Type": "application/json"
       },
-      body: req.method === "POST" ? JSON.stringify(req.body) : undefined,
-      signal: controller.signal
+      body: req.method === "POST" ? JSON.stringify(req.body) : undefined
     });
 
     // La API de fermentación a veces no devuelve JSON (ej. errores 502 de Render);
@@ -55,13 +55,6 @@ module.exports = async function handler(req, res) {
 
     res.status(resp.status).json(data);
   } catch (err) {
-    const esTimeout = err.name === "AbortError";
-    res.status(esTimeout ? 504 : 502).json({
-      error: esTimeout
-        ? "La API de fermentación tardó demasiado en responder (puede estar 'despertando' tras estar inactiva). Probá de nuevo en unos segundos."
-        : "No se pudo conectar con la API de fermentación."
-    });
-  } finally {
-    clearTimeout(timeoutId);
+    res.status(502).json({ error: "No se pudo conectar con la API de fermentación." });
   }
 };
