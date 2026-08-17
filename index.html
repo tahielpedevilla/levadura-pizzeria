@@ -94,13 +94,26 @@
 
       input,
       select {
+        display: block;
+        box-sizing: border-box;
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
         padding: 9px 10px;
         border: 1px solid var(--borde);
         border-radius: 8px;
         font-size: 0.95rem;
         background: #fff;
         color: var(--texto);
+      }
+
+      /* iOS/Safari calcula el ancho del control nativo de fecha por su contenido
+         y a veces ignora el width:100% del contenedor; forzamos el límite acá. */
+      input[type="date"] {
+        min-width: 0;
+        max-width: 100%;
+        -webkit-appearance: none;
+        appearance: none;
       }
 
       .fila {
