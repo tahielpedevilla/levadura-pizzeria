@@ -323,6 +323,26 @@
         }
       }
 
+      .spinner-claro {
+        border-color: rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+      }
+
+      .banner-conectando {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--verde);
+        color: #fff;
+        font-size: 0.85rem;
+        padding: 10px 16px;
+        text-align: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
       .cargando {
         display: flex;
         align-items: center;
@@ -345,6 +365,10 @@
   </head>
 
   <body>
+    <div id="banner-conectando" class="banner-conectando">
+      <span class="spinner spinner-claro"></span>
+      Conectando con el servidor… puede tardar unos minutos si estuvo inactivo.
+    </div>
     <div class="contenedor">
 
       <header>
@@ -896,6 +920,12 @@
           document.getElementById("btn-reintentar-grafico").addEventListener("click", () => cargarGrafico(true));
         }
       }
+
+      // El banner de "conectando" se oculta apenas llega la primera respuesta del servidor
+      // (sea éxito o error: si falla, la tabla y el gráfico ya muestran su propio reintento).
+      obtenerHistorial()
+        .finally(() => document.getElementById("banner-conectando").classList.add("oculto"))
+        .catch(() => { }); // el error ya lo manejan cargarHistorial/cargarGrafico por su cuenta
 
       // Carga automática al abrir la página: historial de la última semana + gráfica propia
       cargarHistorial(true);
