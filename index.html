@@ -107,40 +107,6 @@
         color: var(--texto);
       }
 
-      /* iOS/Safari calcula el ancho del control nativo de fecha por su contenido
-         y a veces ignora el width:100% del contenedor, además de renderizar el
-         placeholder vacío de forma inconsistente. Le sacamos el appearance nativo
-         para que respete nuestro ancho, y tapamos el hueco vacío con un
-         placeholder propio (ver .campo-fecha más abajo). */
-      input[type="date"] {
-        min-width: 0;
-        max-width: 100%;
-        -webkit-appearance: none;
-        appearance: none;
-      }
-
-      .campo-fecha {
-        position: relative;
-      }
-
-      .placeholder-fecha {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        padding: 0 10px;
-        border-radius: 8px;
-        background: #fff;
-        color: var(--gris);
-        font-size: 0.95rem;
-        pointer-events: none;
-      }
-
-      .placeholder-fecha.oculto {
-        display: none;
-      }
-
       .fila {
         display: flex;
         gap: 10px;
@@ -405,10 +371,7 @@
         <div class="fila">
           <div>
             <label for="inicio-fecha">Fecha</label>
-            <div class="campo-fecha">
-              <input type="date" id="inicio-fecha">
-              <span class="placeholder-fecha">dd/mm/aaaa</span>
-            </div>
+            <input type="date" id="inicio-fecha">
           </div>
           <div>
             <label for="inicio-hora">Hora</label>
@@ -420,10 +383,7 @@
         <div class="fila">
           <div>
             <label for="fin-fecha">Fecha</label>
-            <div class="campo-fecha">
-              <input type="date" id="fin-fecha">
-              <span class="placeholder-fecha">dd/mm/aaaa</span>
-            </div>
+            <input type="date" id="fin-fecha">
           </div>
           <div>
             <label for="fin-hora">Hora</label>
@@ -544,20 +504,6 @@
       generarOpcionesHora("inicio-hora");
       generarOpcionesHora("fin-hora");
 
-      // Placeholder propio para los input[type=date]: iOS/Safari renderiza el
-      // hint nativo de forma inconsistente cuando están vacíos, así que lo
-      // tapamos con nuestro propio texto y lo ocultamos apenas hay un valor.
-      function actualizarPlaceholderFecha(inputId) {
-        const input = document.getElementById(inputId);
-        const placeholder = input.nextElementSibling;
-        if (placeholder) placeholder.classList.toggle("oculto", !!input.value);
-      }
-
-      ["inicio-fecha", "fin-fecha"].forEach((id) => {
-        actualizarPlaceholderFecha(id);
-        document.getElementById(id).addEventListener("input", () => actualizarPlaceholderFecha(id));
-      });
-
       // Recuerda el modelo elegido entre visitas.
       const CLAVE_MODELO = "levadura_modelo";
 
@@ -577,9 +523,6 @@
         document.getElementById("inicio-hora").value = formatearHora(inicio);
         document.getElementById("fin-fecha").value = formatearFecha(fin);
         document.getElementById("fin-hora").value = formatearHora(fin);
-
-        actualizarPlaceholderFecha("inicio-fecha");
-        actualizarPlaceholderFecha("fin-fecha");
       });
 
       function mostrarMensaje(elId, texto, tipo) {
