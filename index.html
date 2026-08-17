@@ -110,6 +110,22 @@
 
       .fila>div {
         flex: 1;
+        min-width: 0;
+      }
+
+      @media (max-width: 480px) {
+        .fila {
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        input,
+        select,
+        button {
+          font-size: 1rem;
+          padding-top: 12px;
+          padding-bottom: 12px;
+        }
       }
 
       .botones {
@@ -334,6 +350,7 @@
       <header>
         <h1>Levadura Diaria</h1>
         <p>Calculá la levadura del día y registrá los resultados</p>
+        <p style="margin-top:6px;"><a class="enlace" href="ayuda.html">¿Cómo se usa?</a></p>
       </header>
 
       <!-- CALCULO -->
@@ -353,7 +370,7 @@
             <input type="date" id="inicio-fecha">
           </div>
           <div>
-            <label for="inicio-hora">Hora (24hs)</label>
+            <label for="inicio-hora">Hora</label>
             <select id="inicio-hora"></select>
           </div>
         </div>
@@ -365,7 +382,7 @@
             <input type="date" id="fin-fecha">
           </div>
           <div>
-            <label for="fin-hora">Hora (24hs)</label>
+            <label for="fin-hora">Hora</label>
             <select id="fin-hora"></select>
           </div>
         </div>

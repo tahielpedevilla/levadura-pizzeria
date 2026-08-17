@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayuda — Levadura Diaria</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#154734">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <style>
+      :root {
+        --verde: #154734;
+        --verde-osc: #0e3628;
+        --crema: #eae2d6;
+        --crema-clara: #f5f1ea;
+        --fondo: #eae2d6;
+        --tarjeta: #ffffff;
+        --texto: #26231e;
+        --gris: #6b6058;
+        --borde: #ddd0bb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--fondo);
+        color: var(--texto);
+        padding: 20px;
+      }
+
+      .contenedor {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+        margin: 0 0 4px;
+        color: var(--verde-osc);
+      }
+
+      header p {
+        margin: 0;
+        color: var(--gris);
+        font-size: 0.9rem;
+      }
+
+      .tarjeta {
+        background: var(--tarjeta);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+      }
+
+      .tarjeta h2 {
+        font-size: 1.05rem;
+        margin: 0 0 10px;
+        color: var(--verde-osc);
+      }
+
+      .tarjeta p {
+        margin: 0 0 10px;
+        line-height: 1.5;
+      }
+
+      .tarjeta ol,
+      .tarjeta ul {
+        margin: 0 0 10px;
+        padding-left: 1.2em;
+        line-height: 1.6;
+      }
+
+      .tarjeta li {
+        margin-bottom: 4px;
+      }
+
+      .badge-mini {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: var(--crema);
+        color: var(--verde-osc);
+      }
+
+      .nota {
+        font-size: 0.85rem;
+        color: var(--gris);
+        text-align: center;
+        margin-top: 8px;
+      }
+
+      a.enlace {
+        color: var(--verde-osc);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      a.enlace:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="contenedor">
+
+      <header>
+        <h1>¿Cómo se usa Levadura Diaria?</h1>
+        <p>Guía rápida para el equipo</p>
+      </header>
+
+      <div class="tarjeta">
+        <h2>1. Calcular cuánta levadura usar</h2>
+        <p>Entrá a la app y en la tarjeta "Calcular levadura":</p>
+        <ol>
+          <li>Elegí el modelo: <strong>Estándar</strong> (fórmula fija) o <strong>Inteligente</strong> (aprende de lotes anteriores). Ante la duda, dejá el que ya está seleccionado.</li>
+          <li>Tocá <strong>"Calcular hasta mañana"</strong> para que complete solo el inicio (ahora) y el fin (mañana a las 20:00) — es el uso más común, un amasado que arranca hoy y se usa mañana.</li>
+          <li>Si necesitás otro horario, completá a mano la fecha y hora de inicio y de fin (la hora es en formato 24hs, en pasos de 30 minutos).</li>
+          <li>Tocá <strong>"Calcular"</strong>. Vas a ver los gramos de levadura sugeridos y el detalle del clima usado para el cálculo.</li>
+        </ol>
+        <p>Ese lote queda guardado automáticamente como <span class="badge-mini">pendiente</span> en el historial, más abajo en la misma página.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h2>2. Registrar cómo salió la masa</h2>
+        <p>Cuando el lote ya fermentó y usaste la levadura, hay que avisarle a la app cómo salió, para que aprenda:</p>
+        <ol>
+          <li>Bajá hasta la tarjeta <strong>"Historial"</strong>.</li>
+          <li>Tocá el lote correspondiente (la fila con la fecha y hora que calculaste).</li>
+          <li>Se abre un pequeño formulario ahí mismo: elegí <strong>cómo salió la masa</strong> (de 1 a 5) y, si querés, cuántos <strong>gramos usaste realmente</strong>.</li>
+          <li>Tocá <strong>"Guardar"</strong>. El lote pasa de <span class="badge-mini">pendiente</span> a <strong>completado</strong>.</li>
+        </ol>
+        <p>Si te equivocás, podés volver a tocar el mismo lote y guardar de nuevo con otro valor.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h2>3. Historial y gráfico</h2>
+        <p>Los botones <strong>"Ver historial completo"</strong> y <strong>"Ver solo última semana"</strong> filtran la tabla. El gráfico de más abajo muestra cómo varía la levadura sugerida según la temperatura promedio de cada lote — sirve para ver de un vistazo si algo quedó fuera de lo esperado.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Si algo tarda o se rompe</h2>
+        <ul>
+          <li>A veces, sobre todo si nadie usó la app en un rato largo, el primer cálculo o la primera carga del historial puede tardar uno o dos minutos. Es normal: el servidor que hace los cálculos climáticos está "despertando". No hace falta recargar la página, solo esperar.</li>
+          <li>Si aparece un mensaje de error con un botón <strong>"Reintentar"</strong>, tocalo para volver a intentar.</li>
+          <li>Si nada de esto funciona, avisale a Tahiel.</li>
+        </ul>
+      </div>
+
+      <p class="nota"><a class="enlace" href="index.html">‹ Volver a la app</a></p>
+
+    </div>
+  </body>
+
+</html>
