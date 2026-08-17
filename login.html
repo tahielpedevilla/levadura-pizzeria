@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingresar — Levadura Diaria</title>
+    <meta name="theme-color" content="#154734">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <style>
+      :root {
+        --verde: #154734;
+        --verde-osc: #0e3628;
+        --crema: #eae2d6;
+        --fondo: #eae2d6;
+        --tarjeta: #ffffff;
+        --texto: #26231e;
+        --gris: #6b6058;
+        --borde: #ddd0bb;
+        --error: #c62828;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--fondo);
+        color: var(--texto);
+        padding: 20px;
+      }
+
+      .tarjeta {
+        width: 100%;
+        max-width: 340px;
+        background: var(--tarjeta);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        padding: 28px 24px;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+        margin: 0 0 4px;
+        color: var(--verde-osc);
+      }
+
+      .sub {
+        margin: 0 0 20px;
+        color: var(--gris);
+        font-size: 0.88rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        font-size: 1rem;
+        text-align: center;
+        background: #fff;
+        color: var(--texto);
+      }
+
+      button {
+        width: 100%;
+        margin-top: 12px;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 16px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--verde);
+        color: #fff;
+      }
+
+      button:hover {
+        background: var(--verde-osc);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .mensaje {
+        min-height: 1.2em;
+        margin-top: 14px;
+        font-size: 0.85rem;
+        color: var(--error);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="tarjeta">
+      <h1>Levadura Diaria</h1>
+      <p class="sub">Ingresá la clave para entrar</p>
+      <input type="password" id="clave" placeholder="Clave" autofocus>
+      <button id="btn-entrar">Entrar</button>
+      <div class="mensaje" id="mensaje"></div>
+    </div>
+
+    <script>
+      async function intentarEntrar() {
+        const clave = document.getElementById("clave").value;
+        const btn = document.getElementById("btn-entrar");
+        const msg = document.getElementById("mensaje");
+
+        if (!clave) return;
+
+        msg.textContent = "";
+        btn.disabled = true;
+        btn.textContent = "Entrando...";
+
+        try {
+          const resp = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ clave })
+          });
+
+          if (!resp.ok) throw new Error();
+
+          const volver = new URLSearchParams(location.search).get("volver") || "/";
+          location.href = volver;
+        } catch {
+          msg.textContent = "Clave incorrecta. Probá de nuevo.";
+          btn.disabled = false;
+          btn.textContent = "Entrar";
+        }
+      }
+
+      document.getElementById("btn-entrar").addEventListener("click", intentarEntrar);
+      document.getElementById("clave").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") intentarEntrar();
+      });
+    </script>
+  </body>
+
+</html>
