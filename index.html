@@ -516,11 +516,6 @@
         return html;
       }
 
-      function formatearFecha(fecha) {
-        const pad = n => String(n).padStart(2, "0");
-        return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}`;
-      }
-
       function formatearHora(fecha) {
         const pad = n => String(n).padStart(2, "0");
         return `${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
@@ -565,8 +560,8 @@
         locale: "es",
         disableMobile: true,
       };
-      flatpickr("#inicio-fecha", opcionesFlatpickr);
-      flatpickr("#fin-fecha", opcionesFlatpickr);
+      const fpInicio = flatpickr("#inicio-fecha", opcionesFlatpickr);
+      const fpFin = flatpickr("#fin-fecha", opcionesFlatpickr);
 
       // Recuerda el modelo elegido entre visitas.
       const CLAVE_MODELO = "levadura_modelo";
@@ -583,9 +578,9 @@
         fin.setDate(fin.getDate() + 1);
         fin.setHours(20, 0, 0, 0);
 
-        document.getElementById("inicio-fecha").value = formatearFecha(inicio);
+        fpInicio.setDate(inicio, true);
         document.getElementById("inicio-hora").value = formatearHora(inicio);
-        document.getElementById("fin-fecha").value = formatearFecha(fin);
+        fpFin.setDate(fin, true);
         document.getElementById("fin-hora").value = formatearHora(fin);
       }
 
