@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receta del Día — Levadura Diaria</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#154734">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <style>
+      :root {
+        --verde: #154734;
+        --verde-osc: #0e3628;
+        --crema: #eae2d6;
+        --crema-clara: #f5f1ea;
+        --fondo: #eae2d6;
+        --tarjeta: #ffffff;
+        --texto: #26231e;
+        --gris: #6b6058;
+        --borde: #ddd0bb;
+        --error: #c62828;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--fondo);
+        color: var(--texto);
+        padding: 20px;
+      }
+
+      .contenedor {
+        max-width: 480px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 1.6rem;
+        margin: 0 0 4px;
+        color: var(--verde-osc);
+      }
+
+      header p {
+        margin: 0;
+        color: var(--gris);
+        font-size: 0.9rem;
+      }
+
+      .tarjeta {
+        background: var(--tarjeta);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--gris);
+        margin-bottom: 6px;
+      }
+
+      select {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px 10px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        background: #fff;
+        color: var(--texto);
+      }
+
+      .cargando {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gris);
+        font-size: 0.9rem;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--borde);
+        border-top-color: var(--verde);
+        border-radius: 50%;
+        animation: girar 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes girar {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .estado-info {
+        font-size: 0.88rem;
+        color: var(--gris);
+      }
+
+      .estado-info strong {
+        color: var(--verde-osc);
+      }
+
+      .mensaje.error {
+        background: #fdecea;
+        color: var(--error);
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+
+      .receta {
+        margin-top: 18px;
+      }
+
+      .receta-fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--borde);
+        font-size: 1.05rem;
+      }
+
+      .receta-fila:last-child {
+        border-bottom: none;
+      }
+
+      .receta-fila span {
+        color: var(--gris);
+      }
+
+      .receta-fila strong {
+        font-size: 1.2rem;
+        color: var(--texto);
+      }
+
+      .receta-fila.destacada {
+        background: #eaf3ee;
+        margin: 6px -20px -18px;
+        padding: 16px 20px;
+        border-radius: 0 0 12px 12px;
+        border-bottom: none;
+      }
+
+      .receta-fila.destacada span,
+      .receta-fila.destacada strong {
+        color: var(--verde-osc);
+      }
+
+      .receta-fila.destacada strong {
+        font-size: 1.4rem;
+      }
+
+      .oculto {
+        display: none;
+      }
+
+      .nota {
+        font-size: 0.78rem;
+        color: var(--gris);
+        text-align: center;
+        margin-top: 8px;
+      }
+
+      a.enlace {
+        color: var(--verde-osc);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="contenedor">
+
+      <header>
+        <h1>Receta del día</h1>
+        <p>Elegí los kg de harina y listo</p>
+      </header>
+
+      <div class="tarjeta">
+        <div id="estado-levadura" class="cargando">
+          <span class="spinner"></span>Buscando el cálculo de levadura de hoy…
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <label for="kg-harina">Kg de harina</label>
+        <select id="kg-harina">
+          <option value="0.5">0.5 kg</option>
+          <option value="1" selected>1 kg</option>
+          <option value="1.5">1.5 kg</option>
+          <option value="2">2 kg</option>
+          <option value="3">3 kg</option>
+          <option value="4">4 kg</option>
+          <option value="5">5 kg</option>
+          <option value="7.5">7.5 kg</option>
+          <option value="10">10 kg</option>
+        </select>
+
+        <div id="receta" class="receta oculto">
+          <div class="receta-fila"><span>Harina</span><strong id="r-harina">-</strong></div>
+          <div class="receta-fila"><span>Agua (60% hidratación)</span><strong id="r-agua">-</strong></div>
+          <div class="receta-fila"><span>Sal (3%)</span><strong id="r-sal">-</strong></div>
+          <div class="receta-fila"><span>Aceite de oliva (0.5%)</span><strong id="r-aove">-</strong></div>
+          <div class="receta-fila destacada"><span>Levadura</span><strong id="r-levadura">-</strong></div>
+        </div>
+      </div>
+
+      <p class="nota"><a class="enlace" href="index.html">‹ Volver a la app</a></p>
+
+    </div>
+
+    <script>
+      const API_BASE = "/api/proxy";
+      const CLAVE_MODELO = "levadura_modelo";
+      const camposGramosConocidos = ["levadura_sugerida_gramos_seca", "gramos_sugeridos", "gramos"];
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatearFechaHora(fecha) {
+        return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())} ${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+      }
+
+      function hoyISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      // Redondea hacia arriba al próximo bloque de 30 minutos (igual que en la calculadora).
+      function redondearA30Min(fecha) {
+        const resultado = new Date(fecha);
+        const teniaResto = resultado.getSeconds() > 0 || resultado.getMilliseconds() > 0;
+        resultado.setSeconds(0, 0);
+        const minutos = resultado.getMinutes();
+        const resto = minutos % 30;
+        if (resto !== 0) {
+          resultado.setMinutes(minutos + (30 - resto));
+        } else if (teniaResto) {
+          resultado.setMinutes(minutos + 30);
+        }
+        return resultado;
+      }
+
+      // Busca en el historial un lote cuya fermentación arranque hoy. Si no hay
+      // ninguno, calcula uno nuevo al toque con la ventana más común (hasta
+      // mañana a las 20:00), igual que el botón de la calculadora principal.
+      async function obtenerLevaduraDeHoy() {
+        const respHistorial = await fetch(`${API_BASE}?ruta=historial`);
+        if (!respHistorial.ok) throw new Error(`La API respondió ${respHistorial.status}`);
+        const datosHistorial = await respHistorial.json();
+        const registros = Array.isArray(datosHistorial?.data) ? datosHistorial.data : (Array.isArray(datosHistorial) ? datosHistorial : []);
+
+        const hoy = hoyISO();
+        const deHoy = registros
+          .filter(r => (r.inicio_fermentacion || "").slice(0, 10) === hoy && r.gramos_sugeridos_ia !== undefined)
+          .sort((a, b) => new Date(b.inicio_fermentacion.replace(" ", "T")) - new Date(a.inicio_fermentacion.replace(" ", "T")));
+
+        if (deHoy.length > 0) {
+          return { dosisPorKg: deHoy[0].gramos_sugeridos_ia, origen: "cálculo de hoy" };
+        }
+
+        const modelo = localStorage.getItem(CLAVE_MODELO) || "recomendar-levadura";
+        const inicio = redondearA30Min(new Date());
+        const fin = new Date(inicio);
+        fin.setDate(fin.getDate() + 1);
+        fin.setHours(20, 0, 0, 0);
+
+        const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(formatearFechaHora(inicio))}&fin=${encodeURIComponent(formatearFechaHora(fin))}`;
+        const respCalc = await fetch(url);
+        if (!respCalc.ok) throw new Error(`La API respondió ${respCalc.status}`);
+        const calc = await respCalc.json();
+        const clave = camposGramosConocidos.find(c => calc[c] !== undefined);
+        if (!clave) throw new Error("La API no devolvió una cantidad de levadura.");
+
+        return { dosisPorKg: calc[clave], origen: "recién calculado" };
+      }
+
+      let dosisPorKg = null;
+
+      function actualizarReceta() {
+        if (dosisPorKg === null) return;
+
+        const kg = parseFloat(document.getElementById("kg-harina").value);
+        const gHarina = kg * 1000;
+        const agua = gHarina * 0.60;
+        const sal = gHarina * 0.03;
+        const aove = gHarina * 0.005;
+        const levadura = kg * dosisPorKg;
+
+        document.getElementById("r-harina").textContent = `${gHarina.toFixed(0)} g`;
+        document.getElementById("r-agua").textContent = `${agua.toFixed(0)} g`;
+        document.getElementById("r-sal").textContent = `${sal.toFixed(1)} g`;
+        document.getElementById("r-aove").textContent = `${aove.toFixed(1)} g`;
+        document.getElementById("r-levadura").textContent = `${levadura.toFixed(2)} g`;
+
+        document.getElementById("receta").classList.remove("oculto");
+      }
+
+      document.getElementById("kg-harina").addEventListener("change", actualizarReceta);
+
+      (async () => {
+        const estado = document.getElementById("estado-levadura");
+        try {
+          const resultado = await obtenerLevaduraDeHoy();
+          dosisPorKg = resultado.dosisPorKg;
+          estado.className = "estado-info";
+          estado.innerHTML = `Levadura de hoy: <strong>${dosisPorKg} g por kg de harina</strong> (${resultado.origen})`;
+          actualizarReceta();
+        } catch (err) {
+          estado.className = "";
+          estado.innerHTML = `<div class="mensaje error">No pudimos calcular la levadura de hoy. (${err.message})</div>`;
+        }
+      })();
+    </script>
+  </body>
+
+</html>
