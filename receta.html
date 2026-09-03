@@ -132,8 +132,7 @@
       }
 
       .btn-primario {
-        width: 100%;
-        margin-top: 14px;
+        flex: 1;
         background: var(--verde);
         color: #fff;
       }
@@ -243,7 +242,10 @@
       }
 
       .botones {
-        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
       }
 
       .btn-secundario {
@@ -359,7 +361,10 @@
             </div>
           </div>
 
-          <button class="btn-primario" id="btn-calcular-receta">Calcular</button>
+          <div class="botones">
+            <button class="btn-secundario" id="btn-receta-manana">Calcular hasta mañana</button>
+            <button class="btn-primario" id="btn-calcular-receta">Calcular</button>
+          </div>
           <div id="mensaje-calculo-receta"></div>
         </div>
       </div>
@@ -422,8 +427,35 @@
       generarOpcionesHora("calc-fin-hora");
 
       const opcionesFlatpickr = { dateFormat: "Y-m-d", locale: "es", disableMobile: true };
-      flatpickr("#calc-inicio-fecha", opcionesFlatpickr);
-      flatpickr("#calc-fin-fecha", opcionesFlatpickr);
+      const fpCalcInicio = flatpickr("#calc-inicio-fecha", opcionesFlatpickr);
+      const fpCalcFin = flatpickr("#calc-fin-fecha", opcionesFlatpickr);
+
+      // Redondea hacia arriba al próximo bloque de 30 minutos (igual que en la calculadora).
+      function redondearA30Min(fecha) {
+        const resultado = new Date(fecha);
+        const teniaResto = resultado.getSeconds() > 0 || resultado.getMilliseconds() > 0;
+        resultado.setSeconds(0, 0);
+        const minutos = resultado.getMinutes();
+        const resto = minutos % 30;
+        if (resto !== 0) {
+          resultado.setMinutes(minutos + (30 - resto));
+        } else if (teniaResto) {
+          resultado.setMinutes(minutos + 30);
+        }
+        return resultado;
+      }
+
+      document.getElementById("btn-receta-manana").addEventListener("click", () => {
+        const inicio = redondearA30Min(new Date());
+        const fin = new Date(inicio);
+        fin.setDate(fin.getDate() + 1);
+        fin.setHours(20, 0, 0, 0);
+
+        fpCalcInicio.setDate(inicio, true);
+        document.getElementById("calc-inicio-hora").value = `${pad(inicio.getHours())}:${pad(inicio.getMinutes())}`;
+        fpCalcFin.setDate(fin, true);
+        document.getElementById("calc-fin-hora").value = `${pad(fin.getHours())}:${pad(fin.getMinutes())}`;
+      });
 
       let dosisPorKg = null;
 
