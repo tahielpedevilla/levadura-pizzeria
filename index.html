@@ -108,6 +108,12 @@
         color: var(--texto);
       }
 
+      #kg-harina {
+        padding: 12px 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
       .fila {
         display: flex;
         gap: 10px;
@@ -207,6 +213,64 @@
         font-size: 0.78rem;
         color: var(--gris);
         word-break: break-all;
+      }
+
+      .estado-info {
+        font-size: 0.88rem;
+        color: var(--gris);
+      }
+
+      .estado-info strong {
+        color: var(--verde-osc);
+      }
+
+      .mensaje-vacio {
+        font-size: 0.9rem;
+        color: var(--gris);
+        margin-bottom: 4px;
+      }
+
+      .receta {
+        margin-top: 18px;
+      }
+
+      .receta-fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--borde);
+        font-size: 1.05rem;
+      }
+
+      .receta-fila:last-child {
+        border-bottom: none;
+      }
+
+      .receta-fila span {
+        color: var(--gris);
+      }
+
+      .receta-fila strong {
+        font-size: 1.2rem;
+        color: var(--texto);
+      }
+
+      .receta-fila.destacada {
+        background: #eaf3ee;
+        margin: 6px -20px -18px;
+        padding: 16px 20px;
+        border-radius: 0 0 12px 12px;
+        border-bottom: none;
+      }
+
+      .receta-fila.destacada span,
+      .receta-fila.destacada strong {
+        color: var(--verde-osc);
+      }
+
+      .receta-fila.destacada strong {
+        font-size: 1.4rem;
       }
 
       .mensaje {
@@ -405,7 +469,7 @@
       <header>
         <h1>Levadura Diaria</h1>
         <p>Calculá la levadura del día y registrá los resultados</p>
-        <p style="margin-top:6px;"><a class="enlace" href="ayuda.html">¿Cómo se usa?</a> · <a class="enlace" href="receta.html">Receta del día</a></p>
+        <p style="margin-top:6px;"><a class="enlace" href="ayuda.html">¿Cómo se usa?</a></p>
       </header>
 
       <!-- CALCULO -->
@@ -449,6 +513,67 @@
 
         <div id="resultado-calculo" class="oculto"></div>
         <div id="mensaje-calculo"></div>
+      </div>
+
+      <!-- RECETA -->
+      <div class="tarjeta">
+        <h2>Receta del día</h2>
+
+        <div id="estado-levadura" class="cargando">
+          <span class="spinner"></span>Buscando el cálculo de levadura de hoy…
+        </div>
+
+        <div id="form-calculo-receta" class="oculto">
+          <p class="grupo-titulo">Inicio de la fermentación</p>
+          <div class="fila">
+            <div>
+              <label for="receta-inicio-fecha">Fecha</label>
+              <input type="text" id="receta-inicio-fecha" readonly>
+            </div>
+            <div>
+              <label for="receta-inicio-hora">Hora</label>
+              <select id="receta-inicio-hora"></select>
+            </div>
+          </div>
+
+          <p class="grupo-titulo">Fin de la fermentación</p>
+          <div class="fila">
+            <div>
+              <label for="receta-fin-fecha">Fecha</label>
+              <input type="text" id="receta-fin-fecha" readonly>
+            </div>
+            <div>
+              <label for="receta-fin-hora">Hora</label>
+              <select id="receta-fin-hora"></select>
+            </div>
+          </div>
+
+          <div class="botones">
+            <button class="btn-secundario" id="btn-receta-manana">Calcular hasta mañana</button>
+            <button class="btn-primario" id="btn-calcular-receta">Calcular</button>
+          </div>
+          <div id="mensaje-calculo-receta"></div>
+        </div>
+
+        <label for="kg-harina">Kg de harina</label>
+        <select id="kg-harina">
+          <option value="1" selected>1 kg</option>
+          <option value="2">2 kg</option>
+          <option value="3">3 kg</option>
+          <option value="4">4 kg</option>
+          <option value="5">5 kg</option>
+          <option value="6">6 kg</option>
+          <option value="7">7 kg</option>
+          <option value="8">8 kg</option>
+        </select>
+
+        <div id="receta" class="receta oculto">
+          <div class="receta-fila"><span>Harina</span><strong id="r-harina">-</strong></div>
+          <div class="receta-fila"><span>Agua (60% hidratación)</span><strong id="r-agua">-</strong></div>
+          <div class="receta-fila"><span>Sal (3%)</span><strong id="r-sal">-</strong></div>
+          <div class="receta-fila"><span>Aceite de oliva (0.5%)</span><strong id="r-aove">-</strong></div>
+          <div class="receta-fila destacada"><span>Levadura</span><strong id="r-levadura">-</strong></div>
+        </div>
       </div>
 
       <!-- HISTORIAL -->
@@ -673,6 +798,7 @@
           // refrescamos para que aparezca ahí y se pueda cargar su resultado con un click.
           cargarHistorial(vistaHistorialSoloSemana, true);
           cargarGrafico(true);
+          buscarCalculoDeHoyReceta(true);
 
         } catch (err) {
           mostrarMensaje("mensaje-calculo", "No pudimos calcular la levadura. Revisá tu conexión e intentá de nuevo. (" + err.message + ")", "error");
@@ -701,6 +827,166 @@
         }
         return historialPromise;
       }
+
+      // ---- Receta del día (harina/agua/sal/aove/levadura a partir de kg de harina) ----
+
+      function hoyISO() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      generarOpcionesHora("receta-inicio-hora");
+      generarOpcionesHora("receta-fin-hora");
+      const fpRecetaInicio = flatpickr("#receta-inicio-fecha", opcionesFlatpickr);
+      const fpRecetaFin = flatpickr("#receta-fin-fecha", opcionesFlatpickr);
+
+      document.getElementById("btn-receta-manana").addEventListener("click", () => {
+        const inicio = redondearA30Min(new Date());
+        const fin = new Date(inicio);
+        fin.setDate(fin.getDate() + 1);
+        fin.setHours(20, 0, 0, 0);
+
+        fpRecetaInicio.setDate(inicio, true);
+        document.getElementById("receta-inicio-hora").value = formatearHora(inicio);
+        fpRecetaFin.setDate(fin, true);
+        document.getElementById("receta-fin-hora").value = formatearHora(fin);
+      });
+
+      let dosisPorKgReceta = null;
+
+      function actualizarReceta() {
+        if (dosisPorKgReceta === null) return;
+
+        const kg = parseFloat(document.getElementById("kg-harina").value);
+        const gHarina = kg * 1000;
+        const agua = gHarina * 0.60;
+        const sal = gHarina * 0.03;
+        const aove = gHarina * 0.005;
+        const levadura = kg * dosisPorKgReceta;
+
+        document.getElementById("r-harina").textContent = `${gHarina.toFixed(0)} g`;
+        document.getElementById("r-agua").textContent = `${agua.toFixed(0)} g`;
+        document.getElementById("r-sal").textContent = `${sal.toFixed(1)} g`;
+        document.getElementById("r-aove").textContent = `${aove.toFixed(1)} g`;
+        document.getElementById("r-levadura").textContent = `${levadura.toFixed(2)} g`;
+
+        document.getElementById("receta").classList.remove("oculto");
+      }
+
+      document.getElementById("kg-harina").addEventListener("change", actualizarReceta);
+
+      // Detalle de la fermentación usada, para poder chequear de un vistazo
+      // que el cálculo tiene sentido (no solo confiar en el número final).
+      function formatearDetalleReceta(inicio, fin, horas, temp, dosis) {
+        return `
+          <div class="estado-info">
+            <div>Fermentación: <strong>${inicio} → ${fin}</strong>${horas !== undefined ? ` (${horas}h)` : ""}</div>
+            ${temp !== undefined ? `<div>Temp. promedio: <strong>${temp}°C</strong></div>` : ""}
+            <div>Levadura: <strong>${dosis} g por kg de harina</strong></div>
+          </div>
+        `;
+      }
+
+      async function buscarCalculoDeHoyReceta(forzarRecarga) {
+        const estado = document.getElementById("estado-levadura");
+        const form = document.getElementById("form-calculo-receta");
+        estado.className = "cargando";
+        estado.innerHTML = '<span class="spinner"></span>Buscando el cálculo de levadura de hoy…';
+        form.classList.add("oculto");
+        document.getElementById("receta").classList.add("oculto");
+        dosisPorKgReceta = null;
+
+        try {
+          const registros = await obtenerHistorial(forzarRecarga);
+          const hoy = hoyISO();
+          const deHoy = registros
+            .filter(r => (r.inicio_fermentacion || "").slice(0, 10) === hoy && r.gramos_sugeridos_ia !== undefined)
+            .sort((a, b) => new Date(b.inicio_fermentacion.replace(" ", "T")) - new Date(a.inicio_fermentacion.replace(" ", "T")));
+
+          if (deHoy.length > 0) {
+            const r = deHoy[0];
+            dosisPorKgReceta = r.gramos_sugeridos_ia;
+            estado.className = "";
+            estado.innerHTML = formatearDetalleReceta(r.inicio_fermentacion, r.fin_fermentacion, r.clima_info?.horas_totales, r.clima_info?.temp_promedio, dosisPorKgReceta);
+            actualizarReceta();
+          } else {
+            estado.className = "";
+            estado.innerHTML = '<div class="mensaje-vacio">Todavía no hay ningún cálculo para hoy. Completá el horario real de esta fermentación y calculalo:</div>';
+            form.classList.remove("oculto");
+          }
+        } catch (err) {
+          estado.className = "";
+          estado.innerHTML = `
+            <div class="mensaje error">No pudimos revisar el historial. (${err.message})</div>
+            <div class="botones"><button class="btn-secundario" id="btn-reintentar-receta">Reintentar</button></div>
+          `;
+          document.getElementById("btn-reintentar-receta").addEventListener("click", () => buscarCalculoDeHoyReceta(true));
+        }
+      }
+
+      document.getElementById("btn-calcular-receta").addEventListener("click", async () => {
+        const inicioFecha = document.getElementById("receta-inicio-fecha").value;
+        const inicioHora = document.getElementById("receta-inicio-hora").value;
+        const finFecha = document.getElementById("receta-fin-fecha").value;
+        const finHora = document.getElementById("receta-fin-hora").value;
+        const btn = document.getElementById("btn-calcular-receta");
+        const msg = document.getElementById("mensaje-calculo-receta");
+
+        msg.textContent = "";
+        msg.className = "";
+
+        if (!inicioFecha || !inicioHora || !finFecha || !finHora) {
+          msg.textContent = "Completá fecha y hora de inicio y fin.";
+          msg.className = "mensaje error";
+          return;
+        }
+
+        const inicioReceta = `${inicioFecha} ${inicioHora}`;
+        const finReceta = `${finFecha} ${finHora}`;
+
+        if (new Date(`${inicioFecha}T${inicioHora}`) >= new Date(`${finFecha}T${finHora}`)) {
+          msg.textContent = "El fin tiene que ser posterior al inicio.";
+          msg.className = "mensaje error";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Calculando...";
+
+        try {
+          const modelo = localStorage.getItem(CLAVE_MODELO) || "recomendar-levadura";
+          const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicioReceta)}&fin=${encodeURIComponent(finReceta)}`;
+          const resp = await fetch(url);
+
+          if (!resp.ok) {
+            let detalle = "";
+            try {
+              const err = await resp.json();
+              detalle = err.detail ? JSON.stringify(err.detail) : "";
+            } catch (e) { }
+            throw new Error(`La API respondió ${resp.status}. ${detalle}`);
+          }
+
+          const calc = await resp.json();
+          const clave = camposGramosConocidos.find(c => calc[c] !== undefined);
+          if (!clave) throw new Error("La API no devolvió una cantidad de levadura.");
+
+          dosisPorKgReceta = calc[clave];
+          const temp = calc.resumen_clima_periodo?.temp_promedio ?? calc.input_temp_promedio;
+          const horas = calc.resumen_clima_periodo?.horas_totales ?? calc.input_horas;
+
+          document.getElementById("estado-levadura").innerHTML = formatearDetalleReceta(inicioReceta, finReceta, horas, temp, dosisPorKgReceta);
+          document.getElementById("form-calculo-receta").classList.add("oculto");
+          actualizarReceta();
+        } catch (err) {
+          msg.textContent = "No pudimos calcular. (" + err.message + ")";
+          msg.className = "mensaje error";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Calcular";
+        }
+      });
 
       function opcionesResultado(actual) {
         const opciones = [[1, "1 - Mala"], [2, "2 - Regular"], [3, "3 - Buena"], [4, "4 - Muy buena"], [5, "5 - Excelente"]];
@@ -969,9 +1255,10 @@
         }
       }
 
-      // Carga automática al abrir la página: historial de la última semana + gráfica propia
+      // Carga automática al abrir la página: historial de la última semana + gráfica propia + receta
       cargarHistorial(true);
       cargarGrafico();
+      buscarCalculoDeHoyReceta();
     </script>
   </body>
 
