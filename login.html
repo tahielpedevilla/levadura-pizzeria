@@ -131,8 +131,10 @@
 
           if (!resp.ok) throw new Error();
 
+          // Solo redirigimos a una ruta interna: "volver" viene de la URL y no hay que
+          // confiar en que apunte adentro del sitio (podrían armar un link con otro destino).
           const volver = new URLSearchParams(location.search).get("volver") || "/";
-          location.href = volver;
+          location.href = volver.startsWith("/") && !volver.startsWith("//") ? volver : "/";
         } catch {
           msg.textContent = "Clave incorrecta. Probá de nuevo.";
           btn.disabled = false;

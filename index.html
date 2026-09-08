@@ -473,7 +473,7 @@
       </header>
 
       <!-- CALCULO -->
-      <div class="tarjeta">
+      <div class="tarjeta" id="tarjeta-calculo">
         <h2>Calcular levadura</h2>
 
         <label for="modelo">Modelo de cálculo</label>
@@ -521,38 +521,6 @@
 
         <div id="estado-levadura" class="cargando">
           <span class="spinner"></span>Buscando el cálculo de levadura de hoy…
-        </div>
-
-        <div id="form-calculo-receta" class="oculto">
-          <p class="grupo-titulo">Inicio de la fermentación</p>
-          <div class="fila">
-            <div>
-              <label for="receta-inicio-fecha">Fecha</label>
-              <input type="text" id="receta-inicio-fecha" readonly>
-            </div>
-            <div>
-              <label for="receta-inicio-hora">Hora</label>
-              <select id="receta-inicio-hora"></select>
-            </div>
-          </div>
-
-          <p class="grupo-titulo">Fin de la fermentación</p>
-          <div class="fila">
-            <div>
-              <label for="receta-fin-fecha">Fecha</label>
-              <input type="text" id="receta-fin-fecha" readonly>
-            </div>
-            <div>
-              <label for="receta-fin-hora">Hora</label>
-              <select id="receta-fin-hora"></select>
-            </div>
-          </div>
-
-          <div class="botones">
-            <button class="btn-secundario" id="btn-receta-manana">Calcular hasta mañana</button>
-            <button class="btn-primario" id="btn-calcular-receta">Calcular</button>
-          </div>
-          <div id="mensaje-calculo-receta"></div>
         </div>
 
         <label for="kg-harina">Kg de harina</label>
@@ -836,23 +804,6 @@
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       }
 
-      generarOpcionesHora("receta-inicio-hora");
-      generarOpcionesHora("receta-fin-hora");
-      const fpRecetaInicio = flatpickr("#receta-inicio-fecha", opcionesFlatpickr);
-      const fpRecetaFin = flatpickr("#receta-fin-fecha", opcionesFlatpickr);
-
-      document.getElementById("btn-receta-manana").addEventListener("click", () => {
-        const inicio = redondearA30Min(new Date());
-        const fin = new Date(inicio);
-        fin.setDate(fin.getDate() + 1);
-        fin.setHours(20, 0, 0, 0);
-
-        fpRecetaInicio.setDate(inicio, true);
-        document.getElementById("receta-inicio-hora").value = formatearHora(inicio);
-        fpRecetaFin.setDate(fin, true);
-        document.getElementById("receta-fin-hora").value = formatearHora(fin);
-      });
-
       let dosisPorKgReceta = null;
 
       function actualizarReceta() {
@@ -890,10 +841,8 @@
 
       async function buscarCalculoDeHoyReceta(forzarRecarga) {
         const estado = document.getElementById("estado-levadura");
-        const form = document.getElementById("form-calculo-receta");
         estado.className = "cargando";
         estado.innerHTML = '<span class="spinner"></span>Buscando el cálculo de levadura de hoy…';
-        form.classList.add("oculto");
         document.getElementById("receta").classList.add("oculto");
         dosisPorKgReceta = null;
 
@@ -912,8 +861,7 @@
             actualizarReceta();
           } else {
             estado.className = "";
-            estado.innerHTML = '<div class="mensaje-vacio">Todavía no hay ningún cálculo para hoy. Completá el horario real de esta fermentación y calculalo:</div>';
-            form.classList.remove("oculto");
+            estado.innerHTML = '<div class="mensaje-vacio">Todavía no hay ningún cálculo para hoy. Calculalo en <a class="enlace" href="#tarjeta-calculo">"Calcular levadura"</a> y la receta aparece sola acá.</div>';
           }
         } catch (err) {
           estado.className = "";
@@ -924,69 +872,6 @@
           document.getElementById("btn-reintentar-receta").addEventListener("click", () => buscarCalculoDeHoyReceta(true));
         }
       }
-
-      document.getElementById("btn-calcular-receta").addEventListener("click", async () => {
-        const inicioFecha = document.getElementById("receta-inicio-fecha").value;
-        const inicioHora = document.getElementById("receta-inicio-hora").value;
-        const finFecha = document.getElementById("receta-fin-fecha").value;
-        const finHora = document.getElementById("receta-fin-hora").value;
-        const btn = document.getElementById("btn-calcular-receta");
-        const msg = document.getElementById("mensaje-calculo-receta");
-
-        msg.textContent = "";
-        msg.className = "";
-
-        if (!inicioFecha || !inicioHora || !finFecha || !finHora) {
-          msg.textContent = "Completá fecha y hora de inicio y fin.";
-          msg.className = "mensaje error";
-          return;
-        }
-
-        const inicioReceta = `${inicioFecha} ${inicioHora}`;
-        const finReceta = `${finFecha} ${finHora}`;
-
-        if (new Date(`${inicioFecha}T${inicioHora}`) >= new Date(`${finFecha}T${finHora}`)) {
-          msg.textContent = "El fin tiene que ser posterior al inicio.";
-          msg.className = "mensaje error";
-          return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = "Calculando...";
-
-        try {
-          const modelo = localStorage.getItem(CLAVE_MODELO) || "recomendar-levadura";
-          const url = `${API_BASE}?ruta=${modelo}&inicio=${encodeURIComponent(inicioReceta)}&fin=${encodeURIComponent(finReceta)}`;
-          const resp = await fetch(url);
-
-          if (!resp.ok) {
-            let detalle = "";
-            try {
-              const err = await resp.json();
-              detalle = err.detail ? JSON.stringify(err.detail) : "";
-            } catch (e) { }
-            throw new Error(`La API respondió ${resp.status}. ${detalle}`);
-          }
-
-          const calc = await resp.json();
-          const clave = camposGramosConocidos.find(c => calc[c] !== undefined);
-          if (!clave) throw new Error("La API no devolvió una cantidad de levadura.");
-
-          dosisPorKgReceta = calc[clave];
-          const temp = calc.resumen_clima_periodo?.temp_promedio ?? calc.input_temp_promedio;
-          const horas = calc.resumen_clima_periodo?.horas_totales ?? calc.input_horas;
-
-          document.getElementById("estado-levadura").innerHTML = formatearDetalleReceta(inicioReceta, finReceta, horas, temp, dosisPorKgReceta);
-          document.getElementById("form-calculo-receta").classList.add("oculto");
-          actualizarReceta();
-        } catch (err) {
-          msg.textContent = "No pudimos calcular. (" + err.message + ")";
-          msg.className = "mensaje error";
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Calcular";
-        }
-      });
 
       function opcionesResultado(actual) {
         const opciones = [[1, "1 - Mala"], [2, "2 - Regular"], [3, "3 - Buena"], [4, "4 - Muy buena"], [5, "5 - Excelente"]];
